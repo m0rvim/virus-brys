@@ -2,12 +2,783 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="0; url=game.html">
-<title>Вирус, брысь! — новогодняя тапалка</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#071326;color:#fff4dd;font-family:system-ui,sans-serif}a{color:#ffd36e}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071326">
+<title>Вирус, брысь! — новый новогодний шар и игра</title>
+<meta name="description" content="Новый новогодний шар «Вирус, брысь!»: 6 уровней, магазин прокачки и девочка-босс, которая прогоняет вирус до полуночи. Игра работает на телефоне и компьютере.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='30' r='24' fill='%23142f66' stroke='%23ffd36e' stroke-width='3'/%3E%3Ccircle cx='32' cy='54' r='7' fill='%238a1e3c' stroke='%23ffd36e' stroke-width='2.5'/%3E%3Cpath d='M23 30 q9 -12 18 0 q-9 12 -18 0 Z' fill='%23ff6b7d'/%3E%3Ccircle cx='24' cy='18' r='2' fill='%23fff'/%3E%3Ccircle cx='42' cy='24' r='1.6' fill='%23fff'/%3E%3Ccircle cx='38' cy='40' r='1.4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{min-height:100%;scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;min-height:100svh;overflow-x:hidden;
+  background:radial-gradient(1100px 760px at 50% 40%,#1d3369 0%,#0e1c42 44%,#050b1c 100%) fixed,#050b1c;
+  color:#fff4dd;font-family:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+a{color:inherit}
+
+/* ---------- фон: звёзды, виньетка, снег ---------- */
+.sky{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 7% 12%,rgba(255,255,255,.9) 0 1.3px,transparent 2px),
+    radial-gradient(circle at 19% 26%,rgba(255,236,196,.8) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 31% 9%,rgba(255,255,255,.75) 0 1.2px,transparent 1.9px),
+    radial-gradient(circle at 46% 18%,rgba(255,255,255,.8) 0 1.1px,transparent 1.8px),
+    radial-gradient(circle at 62% 7%,rgba(255,236,196,.85) 0 1.4px,transparent 2.1px),
+    radial-gradient(circle at 78% 20%,rgba(255,255,255,.75) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 91% 11%,rgba(255,255,255,.9) 0 1.3px,transparent 2px),
+    radial-gradient(circle at 86% 36%,rgba(255,236,196,.7) 0 1.1px,transparent 1.8px),
+    radial-gradient(circle at 12% 42%,rgba(255,255,255,.65) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 94% 62%,rgba(255,255,255,.6) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 3% 70%,rgba(255,236,196,.55) 0 1.1px,transparent 1.8px),
+    radial-gradient(640px 460px at 50% 44%,rgba(255,196,110,.17),transparent 72%),
+    radial-gradient(1100px 620px at 50% 108%,rgba(122,63,178,.22),transparent 70%);
+}
+.sky::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(2,5,14,.62) 100%);
+}
+.snowfall{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.snowfall i{
+  position:absolute;top:-8vh;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;
+  background:#fff;opacity:var(--o);filter:blur(.3px);
+  animation:snow-fall var(--t) linear var(--d) infinite;
+}
+@keyframes snow-fall{
+  from{transform:translate3d(0,-10vh,0)}
+  to{transform:translate3d(var(--drift),120vh,0)}
+}
+
+/* ---------- каркас ---------- */
+.page{
+  position:relative;z-index:2;width:min(1080px,100%);margin:0 auto;
+  min-height:100vh;min-height:100svh;
+  padding:max(14px,env(safe-area-inset-top)) clamp(14px,4vw,40px) max(16px,env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;justify-content:center;
+}
+.hero{
+  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:4px;
+}
+
+/* ---------- заголовок ---------- */
+.head{position:relative;z-index:3}
+.eyebrow{
+  margin:0 0 6px;font-size:clamp(.62rem,2.5vw,.74rem);font-weight:700;letter-spacing:.17em;
+  text-transform:uppercase;color:#ffd98a;text-shadow:0 1px 0 rgba(0,0,0,.35);
+}
+h1{
+  margin:0;font-family:'Marck Script','Segoe Script',cursive;font-weight:400;
+  font-size:clamp(2.95rem,13.2vw,4.2rem);line-height:.9;letter-spacing:.01em;color:#fff4dd;
+  text-shadow:0 3px 0 rgba(5,9,26,.6),0 14px 34px rgba(0,0,0,.45);
+}
+h1 span{
+  display:inline-block;padding-right:.08em;
+  background:linear-gradient(104deg,#ff949c 6%,#ffd36e 94%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ff9a86;
+  filter:drop-shadow(0 3px 0 rgba(5,9,26,.45));
+}
+.lead{
+  margin:11px auto 0;max-width:31em;font-size:clamp(.82rem,2.85vw,.98rem);line-height:1.55;
+  color:#c6d5f0;font-weight:500;
+}
+.lead b{color:#ffe2a6;font-weight:700}
+
+/* ---------- шар ---------- */
+.globe-stage{position:relative;width:min(82vw,404px);margin:2px auto 0;flex:none}
+.globe-stage::before{
+  content:"";position:absolute;inset:6% 3% 12%;border-radius:50%;z-index:0;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,203,112,.4),rgba(255,170,80,.12) 55%,transparent 74%);
+  filter:blur(14px);
+}
+.globe-svg{
+  position:relative;z-index:1;display:block;width:100%;height:auto;overflow:visible;
+  filter:drop-shadow(0 22px 26px rgba(1,4,14,.5));
+}
+.globe-bob{animation:globe-bob 6.5s ease-in-out infinite}
+@keyframes globe-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.gl-flurry{transform-origin:240px 212px;animation:globe-spin 44s linear infinite}
+.gl-flurry--b{animation:globe-spin 31s linear infinite reverse}
+@keyframes globe-spin{to{transform:rotate(360deg)}}
+.gl-tw{animation:gl-tw 2.9s ease-in-out infinite}
+@keyframes gl-tw{0%,100%{opacity:.25}50%{opacity:1}}
+.gl-beam{animation:gl-dash 2.3s linear infinite}
+@keyframes gl-dash{to{stroke-dashoffset:-46}}
+.gl-virus{transform-origin:220px 222px;animation:gl-jitter 3.6s ease-in-out infinite}
+@keyframes gl-jitter{
+  0%,100%{transform:translateY(0) rotate(-2deg)}
+  50%{transform:translateY(-9px) rotate(2.6deg)}
+}
+.gl-moon-glow{animation:gl-breathe 5.4s ease-in-out infinite}
+@keyframes gl-breathe{0%,100%{opacity:.8}50%{opacity:1}}
+.gl-star{transform-box:fill-box;transform-origin:center;animation:gl-star 3.2s ease-in-out infinite}
+@keyframes gl-star{0%,100%{transform:scale(.92) rotate(-4deg)}50%{transform:scale(1.08) rotate(5deg)}}
+
+/* ---------- кнопка и фишки ---------- */
+.actions{
+  display:flex;flex-direction:column;align-items:center;gap:11px;margin-top:10px;width:100%;
+  position:relative;z-index:3;
+}
+.play-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  min-width:min(310px,88vw);padding:17px 34px;border-radius:999px;text-decoration:none;
+  background:linear-gradient(180deg,#ffe7ad 0%,#ffc860 52%,#f3a536 100%);
+  color:#2a1406;font-weight:900;font-size:1.03rem;letter-spacing:.07em;text-transform:uppercase;
+  box-shadow:0 7px 0 #a2611c,0 18px 38px rgba(255,170,60,.34),inset 0 2px 0 rgba(255,255,255,.8);
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.play-btn:hover{transform:translateY(-2px);filter:brightness(1.045);box-shadow:0 9px 0 #a2611c,0 22px 44px rgba(255,170,60,.42),inset 0 2px 0 rgba(255,255,255,.8)}
+.play-btn:active{transform:translateY(4px);box-shadow:0 3px 0 #a2611c,0 8px 18px rgba(255,170,60,.3),inset 0 2px 0 rgba(255,255,255,.7)}
+.play-btn svg{width:23px;height:23px;flex:none}
+.play-btn:hover svg{animation:arrow-nudge .65s ease-in-out infinite alternate}
+@keyframes arrow-nudge{to{transform:translateX(5px)}}
+.play-btn:focus-visible,.home-link:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.chips{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.chips li{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border-radius:999px;
+  background:rgba(13,28,64,.74);border:1px solid rgba(255,214,150,.24);color:#e8effc;
+  font-size:.73rem;font-weight:600;letter-spacing:.01em;white-space:nowrap;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.chips li b{color:#ffd98a;font-weight:800}
+.chips svg{width:22px;height:22px;flex:none}
+
+/* ---------- подвал ---------- */
+.foot{
+  margin-top:13px;text-align:center;font-size:.7rem;font-weight:500;line-height:1.55;color:#8ea3c9;
+}
+.foot a{color:#ffd98a;text-decoration:none;border-bottom:1px solid rgba(255,217,138,.35);transition:border-color .15s ease}
+.foot a:hover{border-color:#ffd98a}
+.foot-dot{margin:0 6px;opacity:.55}
+
+/* ---------- десктоп ---------- */
+@media (min-width:920px){
+  .page{padding-top:26px;padding-bottom:26px}
+  .hero{
+    grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    grid-template-areas:"globe head" "globe actions";
+    column-gap:clamp(26px,4.6vw,70px);row-gap:22px;
+    align-items:center;justify-items:stretch;text-align:left;
+  }
+  .head{grid-area:head;align-self:end;justify-self:start}
+  .globe-stage{grid-area:globe;justify-self:center;width:min(100%,508px);margin:0}
+  .actions{grid-area:actions;align-self:start;justify-self:start;align-items:flex-start;margin-top:0}
+  .eyebrow{font-size:.78rem;letter-spacing:.2em}
+  h1{font-size:clamp(4.3rem,6.7vw,5.7rem);line-height:.88;margin-left:-.04em}
+  .lead{margin:18px 0 0;font-size:1.04rem;max-width:27em}
+  .play-btn{min-width:0;padding:19px 44px;font-size:1.08rem}
+  .chips{justify-content:flex-start}
+  .chips li{font-size:.79rem;padding:6px 14px 6px 7px}
+  .chips svg{width:24px;height:24px}
+  .foot{margin-top:20px}
+}
+@media (min-width:920px) and (max-height:780px){
+  .globe-stage{width:min(100%,430px)}
+  .actions{gap:9px}
+  h1{font-size:clamp(3.7rem,5.9vw,4.8rem)}
+  .lead{margin-top:12px;font-size:.98rem}
+  .play-btn{padding:16px 38px}
+}
+@media (min-width:1300px) and (min-height:900px){
+  .page{width:min(1180px,100%)}
+  .globe-stage{width:min(100%,560px)}
+}
+@media (max-width:919px) and (max-height:640px){
+  .lead{display:none}
+  .globe-stage{width:min(74vw,330px)}
+  .actions{margin-top:2px}
+}
+/* альбомная ориентация на телефоне: шар слева, текст и кнопка справа */
+@media (orientation:landscape) and (max-height:520px) and (min-width:600px){
+  .page{padding-top:8px;padding-bottom:8px}
+  .hero{
+    grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+    grid-template-areas:"globe head" "globe actions";
+    column-gap:clamp(16px,4vw,44px);row-gap:2px;
+    align-items:center;justify-items:stretch;text-align:left;
+  }
+  .head{grid-area:head;align-self:end;justify-self:start}
+  .eyebrow{margin-bottom:2px;font-size:.6rem;letter-spacing:.14em}
+  h1{font-size:clamp(2.1rem,10vh,2.9rem);line-height:.9;margin-left:0}
+  .lead{display:none}
+  .globe-stage{grid-area:globe;justify-self:center;width:min(38vw,calc((100vh - 42px) * .9));margin:0}
+  .actions{grid-area:actions;align-self:start;justify-self:stretch;align-items:flex-start;gap:7px;margin-top:4px}
+  .play-btn{min-width:0;padding:10px 26px;font-size:.9rem;gap:9px;box-shadow:0 5px 0 #a2611c,0 12px 26px rgba(255,170,60,.3),inset 0 2px 0 rgba(255,255,255,.8)}
+  .play-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a2611c,0 6px 12px rgba(255,170,60,.25),inset 0 2px 0 rgba(255,255,255,.7)}
+  .play-btn svg{width:19px;height:19px}
+  .chips{gap:5px}
+  .chips li{font-size:.64rem;padding:3px 9px 3px 5px;gap:4px}
+  .chips svg{width:17px;height:17px}
+  .foot{margin-top:5px;font-size:.6rem;line-height:1.3}
+}
+
+/* ---------- уменьшение движения ---------- */
+@media (prefers-reduced-motion:reduce){
+  .globe-bob,.gl-flurry,.gl-tw,.gl-beam,.gl-virus,.gl-moon-glow,.gl-star,
+  .play-btn svg,.snowfall i{animation:none!important}
+  .snowfall{display:none}
+  .play-btn,.play-btn svg{transition:none}
+}
+</style>
 </head>
 <body>
-<p><a href="game.html">Играть в «Вирус, брысь!» →</a></p>
+
+<div class="sky" aria-hidden="true"></div>
+<div class="snowfall" aria-hidden="true">
+  <i style="--x:4%;--s:5px;--o:.55;--t:15s;--d:-2s;--drift:36px"></i>
+  <i style="--x:11%;--s:3px;--o:.45;--t:12s;--d:-8s;--drift:-24px"></i>
+  <i style="--x:18%;--s:6px;--o:.5;--t:19s;--d:-5s;--drift:48px"></i>
+  <i style="--x:26%;--s:4px;--o:.5;--t:14s;--d:-11s;--drift:-32px"></i>
+  <i style="--x:34%;--s:3px;--o:.4;--t:11s;--d:-1s;--drift:22px"></i>
+  <i style="--x:41%;--s:5px;--o:.5;--t:17s;--d:-13s;--drift:-40px"></i>
+  <i style="--x:49%;--s:3px;--o:.45;--t:13s;--d:-6s;--drift:30px"></i>
+  <i style="--x:57%;--s:6px;--o:.5;--t:21s;--d:-9s;--drift:-36px"></i>
+  <i style="--x:64%;--s:4px;--o:.5;--t:15s;--d:-4s;--drift:42px"></i>
+  <i style="--x:71%;--s:3px;--o:.4;--t:12s;--d:-10s;--drift:-20px"></i>
+  <i style="--x:78%;--s:5px;--o:.5;--t:18s;--d:-7s;--drift:34px"></i>
+  <i style="--x:85%;--s:4px;--o:.5;--t:14s;--d:-12s;--drift:-44px"></i>
+  <i style="--x:92%;--s:6px;--o:.48;--t:20s;--d:-3s;--drift:26px"></i>
+  <i style="--x:97%;--s:3px;--o:.42;--t:13s;--d:-9s;--drift:-28px"></i>
+</div>
+
+<!-- Общие иконки для фишек -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="svVit" cx="34%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#fff6b8"/><stop offset=".45" stop-color="#ffd04d"/><stop offset="1" stop-color="#ff9226"/>
+    </radialGradient>
+    <linearGradient id="svTea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe07a"/><stop offset=".55" stop-color="#ffb532"/><stop offset="1" stop-color="#d97912"/>
+    </linearGradient>
+    <radialGradient id="svLemon" cx="35%" cy="30%" r="78%">
+      <stop offset="0" stop-color="#fffbd0"/><stop offset=".6" stop-color="#ffe552"/><stop offset="1" stop-color="#f2b21c"/>
+    </radialGradient>
+    <linearGradient id="svLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b6ef6e"/><stop offset="1" stop-color="#3f9e52"/>
+    </linearGradient>
+  </defs>
+  <symbol id="ico-vit" viewBox="0 0 96 96">
+    <path d="M61 20 C66 9 79 9 82 12 C81 23 72 28 62 25 Z" fill="url(#svLeaf)"/>
+    <circle cx="47" cy="51" r="29" fill="url(#svVit)" stroke="#fff4cc" stroke-width="3.5"/>
+    <path d="M28 42 C32 32 43 26 53 27" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
+    <text x="47" y="62" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-weight="900" font-size="32" fill="#7b3c06">C</text>
+    <path d="M80 40 l2.2 5.6 5.6 2.2 -5.6 2.2 -2.2 5.6 -2.2 -5.6 -5.6 -2.2 5.6 -2.2 Z" fill="#fff3b0"/>
+  </symbol>
+  <symbol id="ico-tea" viewBox="0 0 96 96">
+    <g fill="none" stroke="#fff6e3" stroke-width="3.4" stroke-linecap="round" opacity=".75">
+      <path d="M36 30 C30 23 40 18 35 9"/><path d="M50 29 C44 22 54 17 49 8"/><path d="M63 31 C58 25 66 20 62 13"/>
+    </g>
+    <ellipse cx="47" cy="81" rx="31" ry="7" fill="#fff3dd" stroke="#c9955a" stroke-opacity=".4" stroke-width="2"/>
+    <path d="M70 48 C87 45 88 67 66 68" fill="none" stroke="#fff3dd" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M24 43 H70 L65 69 C62 79 32 79 29 69 Z" fill="url(#svTea)" stroke="#fff3dd" stroke-width="4" stroke-linejoin="round"/>
+    <ellipse cx="47" cy="43" rx="23" ry="6.5" fill="#ffda70" stroke="#fff3dd" stroke-width="4"/>
+    <g transform="translate(67 39) rotate(22)">
+      <circle r="13" fill="url(#svLemon)" stroke="#fff8cf" stroke-width="3"/>
+      <circle r="8.5" fill="#fff6a8" opacity=".85"/>
+      <g stroke="#e8a51c" stroke-width="1.4" opacity=".7">
+        <path d="M0 -8 V8 M-8 0 H8 M-5.5 -5.5 L5.5 5.5 M5.5 -5.5 L-5.5 5.5"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="ico-tap" viewBox="0 0 64 64">
+    <circle cx="32" cy="34" r="21" fill="#ffd08a" opacity=".16"/>
+    <path d="M27 12 C29 22 32 25 42 26 C33 29 29 33 27 44 C25 34 21 29 12 27 C21 25 25 22 27 12 Z" fill="#ffe2a6"/>
+    <path d="M47 34 C48.5 41 50 43 57 44 C50 46 48 48 47 55 C45.5 48 43.5 46 37 44 C44 43 45.5 41 47 34 Z" fill="#ffb65c"/>
+  </symbol>
+</svg>
+
+<main class="page">
+  <div class="hero">
+    <header class="head">
+      <p class="eyebrow">31 декабря · 23:58 · новый новогодний шар</p>
+      <h1>Вирус, <span>брысь!</span></h1>
+      <p class="lead">Новый шар — новая игра: помоги <b>девочке-боссу</b> прогнать вирус до полуночи. Внутри — <b>6 уровней</b> и <b>магазин прокачки</b>!</p>
+    </header>
+
+    <div class="globe-stage">
+      <svg class="globe-svg" viewBox="0 0 480 528" role="img" aria-labelledby="globeTitle globeDesc">
+        <title id="globeTitle">Новый новогодний шар «Вирус, брысь!»</title>
+        <desc id="globeDesc">В стеклянном новогоднем шаре девочка-босс в красной шубке прогоняет испуганный вирус волшебной звёздочкой, вокруг кружится снег.</desc>
+        <defs>
+          <radialGradient id="ngOuter" cx="50%" cy="50%" r="50%">
+            <stop offset=".56" stop-color="#ffcf7a" stop-opacity=".26"/>
+            <stop offset=".8" stop-color="#ffb45c" stop-opacity=".08"/>
+            <stop offset="1" stop-color="#ffb45c" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="ngSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#07163a"/>
+            <stop offset=".42" stop-color="#16306c"/>
+            <stop offset=".76" stop-color="#3b3f93"/>
+            <stop offset="1" stop-color="#7a4f9e"/>
+          </linearGradient>
+          <radialGradient id="ngMoonGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#fff0c0" stop-opacity=".62"/>
+            <stop offset=".45" stop-color="#ffe2a0" stop-opacity=".2"/>
+            <stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="ngMoon" cx="36%" cy="34%" r="74%">
+            <stop offset="0" stop-color="#fffbe8"/><stop offset=".6" stop-color="#ffe9ac"/><stop offset="1" stop-color="#f0c35f"/>
+          </radialGradient>
+          <mask id="ngMoonMask">
+            <rect x="250" y="50" width="150" height="130" fill="#fff"/>
+            <circle cx="330" cy="100" r="26.5" fill="#000"/>
+          </mask>
+          <linearGradient id="ngSnow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f7fbff"/><stop offset="1" stop-color="#b9d4f4"/>
+          </linearGradient>
+          <radialGradient id="ngGlass" cx="32%" cy="24%" r="78%">
+            <stop offset="0" stop-color="#ffffff" stop-opacity=".24"/>
+            <stop offset=".38" stop-color="#ffffff" stop-opacity=".04"/>
+            <stop offset=".8" stop-color="#a9d4ff" stop-opacity=".05"/>
+            <stop offset="1" stop-color="#ffe6bb" stop-opacity=".2"/>
+          </radialGradient>
+          <linearGradient id="ngRim" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff6dc"/><stop offset=".3" stop-color="#ffd27a"/>
+            <stop offset=".62" stop-color="#b8762c"/><stop offset="1" stop-color="#ffe1a0"/>
+          </linearGradient>
+          <linearGradient id="ngCollar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#a82d49"/><stop offset=".55" stop-color="#6d1631"/><stop offset="1" stop-color="#430c21"/>
+          </linearGradient>
+          <linearGradient id="ngBase" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8c203f"/><stop offset=".5" stop-color="#5d122b"/><stop offset="1" stop-color="#390a1c"/>
+          </linearGradient>
+          <linearGradient id="ngSkirt" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3d0c21"/><stop offset="1" stop-color="#200511"/>
+          </linearGradient>
+          <linearGradient id="ngGold" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffe7a6"/><stop offset=".35" stop-color="#ffcb64"/>
+            <stop offset=".7" stop-color="#d48e36"/><stop offset="1" stop-color="#ffe2a0"/>
+          </linearGradient>
+          <linearGradient id="ngPlate" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffedb4"/><stop offset=".5" stop-color="#f6c162"/><stop offset="1" stop-color="#d9923a"/>
+          </linearGradient>
+          <clipPath id="ngClip"><circle cx="240" cy="212" r="173"/></clipPath>
+        </defs>
+
+        <ellipse cx="240" cy="508" rx="152" ry="12" fill="#02050f" opacity=".5"/>
+
+        <g class="globe-bob">
+          <circle cx="240" cy="212" r="238" fill="url(#ngOuter)"/>
+
+          <!-- ===== сцена внутри шара ===== -->
+          <g clip-path="url(#ngClip)">
+            <rect x="56" y="28" width="368" height="372" fill="url(#ngSky)"/>
+
+            <!-- звёзды -->
+            <g fill="#fff3d1">
+              <circle cx="104" cy="86" r="2"/><circle cx="146" cy="58" r="1.5" opacity=".8"/><circle cx="186" cy="108" r="1.7" opacity=".85"/>
+              <circle cx="226" cy="64" r="1.4" opacity=".7"/><circle cx="270" cy="88" r="1.8" opacity=".85"/><circle cx="92" cy="142" r="1.4" opacity=".65"/>
+              <circle cx="134" cy="126" r="1.3" opacity=".6"/><circle cx="372" cy="150" r="1.5" opacity=".7"/><circle cx="118" cy="206" r="1.3" opacity=".55"/>
+              <path class="gl-tw" d="M120 76 l2.2 5.4 5.4 2.2 -5.4 2.2 -2.2 5.4 -2.2 -5.4 -5.4 -2.2 5.4 -2.2 Z" opacity=".9"/>
+              <path class="gl-tw" style="animation-delay:-1.2s" d="M260 128 l1.7 4.2 4.2 1.7 -4.2 1.7 -1.7 4.2 -1.7 -4.2 -4.2 -1.7 4.2 -1.7 Z" opacity=".8"/>
+              <path class="gl-tw" style="animation-delay:-.6s" d="M366 128 l1.5 3.7 3.7 1.5 -3.7 1.5 -1.5 3.7 -1.5 -3.7 -3.7 -1.5 3.7 -1.5 Z" opacity=".8"/>
+            </g>
+
+            <!-- луна -->
+            <circle class="gl-moon-glow" cx="316" cy="112" r="80" fill="url(#ngMoonGlow)"/>
+            <circle cx="316" cy="112" r="31" fill="url(#ngMoon)" mask="url(#ngMoonMask)"/>
+            <circle cx="303" cy="118" r="4" fill="#e2b659" opacity=".45"/>
+            <circle cx="308" cy="101" r="2.4" fill="#e2b659" opacity=".4"/>
+
+            <!-- дальние холмы и лес -->
+            <path d="M56 332 Q130 284 214 312 T424 292 V400 H56 Z" fill="#33549a" opacity=".72"/>
+            <g fill="#112c63" opacity=".92">
+              <path d="M150 326 l15 -40 15 40 Z"/><path d="M172 332 l19 -50 19 50 Z"/>
+              <path d="M202 326 l13 -34 13 34 Z"/><path d="M286 318 l14 -36 14 36 Z"/>
+              <path d="M308 324 l17 -44 17 44 Z"/><path d="M336 318 l12 -30 12 30 Z"/>
+            </g>
+
+            <!-- деревня на пригорке -->
+            <g>
+              <rect x="252" y="310" width="25" height="19" rx="2" fill="#1c376c"/>
+              <path d="M247 311 L264.5 294 L282 311 Z" fill="#dfeeff"/>
+              <rect x="260" y="316" width="8" height="8" rx="1.5" fill="#ffd57c"/>
+              <circle cx="264" cy="320" r="12" fill="#ffd57c" opacity=".18"/>
+            </g>
+
+            <!-- снежные сугробы -->
+            <path d="M56 348 Q140 316 232 342 T424 328 V400 H56 Z" fill="url(#ngSnow)"/>
+            <path d="M56 368 Q160 344 262 364 T424 354 V400 H56 Z" fill="#dfeefd" opacity=".8"/>
+
+            <!-- ёлочки на переднем плане -->
+            <g>
+              <path d="M72 360 l21 -32 21 32 Z" fill="#1c6a58"/>
+              <path d="M64 344 l29 -46 29 46 Z" fill="#17584d"/>
+              <path d="M74 318 l19 -34 19 34 Z" fill="#1f735f"/>
+              <path d="M74 318 l9 -16 4 8 5 -12 10 20 -9 -4 -5 6 -6 -6 -8 6 Z" fill="#f4faff" opacity=".92"/>
+              <path d="M64 344 q14 -8 29 -2 q15 -5 29 2 q-14 -3 -29 0 q-15 -3 -29 0 Z" fill="#f4faff" opacity=".9"/>
+              <path d="M72 360 q10 -6 21 -1 q11 -5 21 1 l-7 4 h-28 Z" fill="#eef6ff"/>
+              <rect x="90" y="360" width="6" height="11" rx="2" fill="#4a2a20"/>
+            </g>
+            <g>
+              <path d="M352 364 l17 -26 17 26 Z" fill="#1c6a58"/>
+              <path d="M346 352 l23 -36 23 36 Z" fill="#17584d"/>
+              <path d="M354 330 l15 -26 15 26 Z" fill="#1f735f"/>
+              <path d="M354 330 l7 -12 3 6 4 -9 8 15 -7 -3 -4 4 -4 -4 -7 3 Z" fill="#f4faff" opacity=".92"/>
+              <path d="M346 352 q12 -6 23 -1 q12 -4 23 1 q-12 -2 -23 0 q-11 -2 -23 0 Z" fill="#f4faff" opacity=".9"/>
+              <rect x="367" y="364" width="5" height="9" rx="2" fill="#4a2a20"/>
+            </g>
+
+            <!-- слой снега (задний) -->
+            <g class="gl-flurry" fill="#fff">
+              <circle cx="110" cy="96" r="2.4" opacity=".85"/><circle cx="176" cy="70" r="1.7" opacity=".6"/>
+              <circle cx="214" cy="108" r="2.6" opacity=".78"/><circle cx="262" cy="68" r="1.8" opacity=".55"/>
+              <circle cx="300" cy="92" r="2.2" opacity=".75"/><circle cx="356" cy="112" r="1.6" opacity=".6"/>
+              <circle cx="92" cy="176" r="1.8" opacity=".6"/><circle cx="132" cy="152" r="2.4" opacity=".72"/>
+              <circle cx="251" cy="154" r="1.6" opacity=".55"/><circle cx="374" cy="190" r="2.2" opacity=".78"/>
+              <circle cx="386" cy="242" r="1.7" opacity=".6"/><circle cx="332" cy="268" r="2.3" opacity=".78"/>
+              <circle cx="386" cy="300" r="1.8" opacity=".6"/><circle cx="276" cy="334" r="2.2" opacity=".7"/>
+              <circle cx="210" cy="356" r="1.6" opacity=".55"/><circle cx="144" cy="338" r="2.3" opacity=".72"/>
+              <circle cx="106" cy="306" r="1.7" opacity=".55"/><circle cx="80" cy="246" r="2.1" opacity=".68"/>
+            </g>
+
+            <!-- ДЕВОЧКА-БОСС -->
+            <g class="gl-girl" transform="translate(44 88) scale(0.56)">
+              <defs>
+                <linearGradient id="gHair" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#8a452f"/><stop offset=".5" stop-color="#602c23"/><stop offset="1" stop-color="#38171a"/>
+                </linearGradient>
+                <linearGradient id="gSkin" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ffe4cd"/><stop offset="1" stop-color="#f7c2a4"/>
+                </linearGradient>
+                <linearGradient id="gCoat" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#ea4b56"/><stop offset=".55" stop-color="#cb2b40"/><stop offset="1" stop-color="#9f1a32"/>
+                </linearGradient>
+                <linearGradient id="gCape" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#d1344c"/><stop offset=".55" stop-color="#9e1c38"/><stop offset="1" stop-color="#6f1129"/>
+                </linearGradient>
+                <linearGradient id="gFur" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f0d9bc"/>
+                </linearGradient>
+                <linearGradient id="gBoot" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#9a433c"/><stop offset="1" stop-color="#54201f"/>
+                </linearGradient>
+                <radialGradient id="gIris" cx="42%" cy="36%" r="70%">
+                  <stop offset="0" stop-color="#d68a4a"/><stop offset=".62" stop-color="#9a5129"/><stop offset="1" stop-color="#5d2c17"/>
+                </radialGradient>
+                <radialGradient id="gOrb" cx="38%" cy="32%" r="75%">
+                  <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#ffeaa6"/><stop offset="1" stop-color="#ffb043"/>
+                </radialGradient>
+                <filter id="gGlow" x="-120%" y="-120%" width="340%" height="340%">
+                  <feGaussianBlur stdDeviation="7"/>
+                </filter>
+              </defs>
+
+              <ellipse cx="178" cy="505" rx="112" ry="15" fill="#03050d" opacity=".5"/>
+
+              <!-- плащ -->
+              <path d="M146 274 C98 290 46 340 22 428 C52 452 98 452 134 436 C128 396 146 350 174 326 Z" fill="url(#gCape)"/>
+              <path d="M140 286 C104 302 70 338 50 388 C70 378 94 360 112 338 C126 320 136 302 140 286 Z" fill="#ffb0a8" opacity=".22"/>
+              <path d="M26 424 C54 444 96 444 132 430" fill="none" stroke="#ffd08a" stroke-opacity=".55" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M44 350 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4 Z" fill="#ffe2a6" opacity=".8"/>
+              <circle cx="74" cy="406" r="3" fill="#ffe2a6" opacity=".65"/>
+
+              <!-- хвостик -->
+              <path d="M126 106 C84 94 44 124 38 178 C34 214 56 236 46 278 C40 306 22 324 28 360 C58 356 88 332 98 294 C102 326 124 350 156 358 C150 324 142 294 150 260 C136 238 130 200 142 158 Z" fill="url(#gHair)"/>
+              <path d="M94 118 C60 138 50 182 58 224 C64 258 48 298 42 330" fill="none" stroke="#d38c68" stroke-opacity=".38" stroke-width="5" stroke-linecap="round"/>
+              <path d="M112 152 C98 192 100 234 118 270 C124 292 130 318 136 340" fill="none" stroke="#2a0f12" stroke-opacity=".34" stroke-width="4" stroke-linecap="round"/>
+              <path d="M72 160 C62 186 64 212 68 232" fill="none" stroke="#f2b389" stroke-opacity=".25" stroke-width="3" stroke-linecap="round"/>
+              <g transform="translate(118 112) rotate(-18)">
+                <path d="M0 0 C-22 -18 -40 -14 -38 2 C-36 20 -14 18 0 6 Z" fill="#e8424f"/>
+                <path d="M0 0 C20 -18 38 -14 36 2 C34 20 12 18 0 6 Z" fill="#c9273c"/>
+                <path d="M-4 10 L-11 34 L-1 27 L4 10 Z" fill="#c9273c"/>
+                <path d="M5 10 L12 32 L18 23 L10 8 Z" fill="#a51c31"/>
+                <circle cx="0" cy="3" r="8.5" fill="#ffd08a" stroke="#b4752b" stroke-width="1.5"/>
+                <circle cx="-2.5" cy=".5" r="2.5" fill="#fff" opacity=".6"/>
+              </g>
+
+              <!-- ноги и сапожки -->
+              <path d="M142 408 C136 432 136 456 142 478 L172 478 C174 454 176 430 178 408 Z" fill="#fff2e3"/>
+              <path d="M144 470 C156 476 176 474 188 470 L190 498 C176 508 146 508 128 498 C132 484 138 476 144 470 Z" fill="url(#gBoot)"/>
+              <path d="M138 498 C150 504 166 505 176 503" fill="none" stroke="#2a0e12" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+              <rect x="134" y="459" width="56" height="17" rx="8.5" fill="url(#gFur)"/>
+              <path d="M196 408 C194 434 194 458 198 482 L228 482 C230 456 234 432 238 408 Z" fill="#fff2e3"/>
+              <path d="M202 474 C218 482 244 480 258 474 L266 498 C250 511 212 511 190 500 C193 488 197 480 202 474 Z" fill="url(#gBoot)"/>
+              <path d="M198 501 C216 508 242 508 260 500" fill="none" stroke="#2a0e12" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+              <rect x="195" y="463" width="58" height="18" rx="9" fill="url(#gFur)"/>
+
+              <!-- дальняя рука -->
+              <path d="M142 296 C114 304 100 326 108 346 C116 358 134 360 146 352" fill="none" stroke="#b7263d" stroke-width="26" stroke-linecap="round"/>
+              <circle cx="142" cy="350" r="14" fill="url(#gFur)"/>
+              <circle cx="153" cy="352" r="12" fill="url(#gSkin)"/>
+
+              <!-- шея -->
+              <path d="M177 238 C177 252 175 262 170 274 L210 276 C205 264 204 252 206 238 Z" fill="#efb195"/>
+
+              <!-- шубка -->
+              <path d="M144 272 C162 258 226 256 244 274 C254 292 250 318 238 336 C256 360 268 392 276 424 C238 444 150 446 108 424 C116 392 128 360 146 336 C134 318 132 292 144 272 Z" fill="url(#gCoat)"/>
+              <path d="M146 336 C130 362 118 394 112 422 C136 434 160 438 180 438 L180 340 Z" fill="#7c1329" opacity=".26"/>
+              <path d="M184 342 C180 374 176 408 172 438" fill="none" stroke="#7c1329" stroke-width="3" opacity=".5" stroke-linecap="round"/>
+              <path d="M190 366 V404" fill="none" stroke="#ffd08a" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 6"/>
+              <path d="M102 418 C114 428 130 416 146 430 C160 418 176 432 192 424 C208 434 226 420 242 430 C256 420 272 422 282 412 C286 428 280 442 270 446 C250 454 224 458 190 458 C152 458 120 452 100 440 C96 432 97 424 102 418 Z" fill="url(#gFur)"/>
+              <path d="M120 438 q8 6 16 0 M154 444 q8 6 16 0 M190 446 q8 6 16 0 M226 442 q8 6 16 0 M256 434 q6 5 12 0" fill="none" stroke="#d9bfa0" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+              <path d="M146 336 C176 350 220 350 240 334 L245 350 C220 366 174 366 141 350 Z" fill="#3c1924"/>
+              <circle cx="193" cy="351" r="9.5" fill="#ffd06f" stroke="#a76a24" stroke-width="2"/>
+              <circle cx="193" cy="351" r="3.6" fill="#b3263c"/>
+              <path d="M124 282 C116 270 130 256 146 263 C150 250 172 250 182 261 C194 248 214 252 221 265 C237 258 256 271 247 288 C238 299 224 292 214 300 C200 292 186 298 178 291 C164 300 148 294 142 300 C132 296 122 291 124 282 Z" fill="url(#gFur)"/>
+              <path d="M140 278 q6 5 12 0 M164 280 q6 5 12 0 M190 278 q6 5 12 0 M214 280 q6 5 12 0" fill="none" stroke="#d9bfa0" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+              <path d="M192 300 L196.4 310 L207.2 310.9 L199 318.2 L201.4 328.8 L192 323 L182.6 328.8 L185 318.2 L176.8 310.9 L187.6 310 Z" fill="#ffd571" stroke="#b47722" stroke-width="1.6" stroke-linejoin="round"/>
+
+              <!-- атакующая рука со звёздным зарядом -->
+              <path d="M240 296 C264 308 286 304 296 282" fill="none" stroke="url(#gCoat)" stroke-width="28" stroke-linecap="round"/>
+              <path d="M250 292 C268 298 282 294 290 282" fill="none" stroke="#ff9a98" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="294" cy="286" r="15" fill="url(#gFur)"/>
+              <circle cx="302" cy="270" r="14" fill="url(#gSkin)"/>
+              <g transform="translate(320 242)">
+                <g class="gl-star">
+                  <circle cx="0" cy="0" r="30" fill="url(#gOrb)" opacity=".45" filter="url(#gGlow)"/>
+                  <circle cx="0" cy="0" r="19" fill="url(#gOrb)" stroke="#ffffff" stroke-opacity=".7" stroke-width="2"/>
+                  <path d="M-9 -7 Q-3 -14 5 -11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+                  <path d="M0 -29 l2.5 6.5 6.5 2.5 -6.5 2.5 -2.5 6.5 -2.5 -6.5 -6.5 -2.5 6.5 -2.5 Z" fill="#fff" opacity=".9"/>
+                  <circle cx="17" cy="-16" r="2.5" fill="#fff" opacity=".8"/>
+                  <circle cx="19" cy="14" r="2" fill="#fff" opacity=".7"/>
+                </g>
+              </g>
+
+              <!-- голова -->
+              <path d="M111 166 C111 108 146 84 188 84 C232 84 264 112 264 166 C264 216 234 254 190 258 C146 258 111 220 111 166 Z" fill="url(#gSkin)"/>
+              <ellipse cx="148" cy="208" rx="17" ry="9" fill="#ff7387" opacity=".34"/>
+              <ellipse cx="246" cy="205" rx="14" ry="8.5" fill="#ff7387" opacity=".32"/>
+              <path d="M214 196 Q223 204 212 208" fill="none" stroke="#d98d73" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M146 143 Q165 139 185 150" fill="none" stroke="#4a231d" stroke-width="5.5" stroke-linecap="round"/>
+              <path d="M212 148 Q231 140 251 136" fill="none" stroke="#4a231d" stroke-width="5.5" stroke-linecap="round"/>
+              <ellipse cx="166" cy="177" rx="17" ry="21" fill="#fffaf4" stroke="#4a2226" stroke-width="2.4"/>
+              <circle cx="171" cy="180" r="11" fill="url(#gIris)"/>
+              <circle cx="173" cy="181" r="5.3" fill="#2b1416"/>
+              <circle cx="166" cy="172" r="4" fill="#fff"/>
+              <circle cx="178" cy="186" r="1.8" fill="#fff" opacity=".8"/>
+              <path d="M148 171 Q156 154 174 157 Q184 160 189 169" fill="none" stroke="#3b1b1d" stroke-width="5" stroke-linecap="round"/>
+              <ellipse cx="229" cy="173" rx="17.5" ry="21.5" fill="#fffaf4" stroke="#4a2226" stroke-width="2.4"/>
+              <circle cx="234" cy="176" r="11" fill="url(#gIris)"/>
+              <circle cx="236" cy="177" r="5.3" fill="#2b1416"/>
+              <circle cx="229" cy="168" r="4" fill="#fff"/>
+              <circle cx="241" cy="182" r="1.8" fill="#fff" opacity=".8"/>
+              <path d="M211 166 Q221 149 239 152 Q250 155 254 165" fill="none" stroke="#3b1b1d" stroke-width="5" stroke-linecap="round"/>
+              <path d="M178 224 Q198 232 214 220 Q213 244 196 246 Q180 245 178 224 Z" fill="#9c2038" stroke="#7a172d" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M188 238 Q197 232 206 238 Q201 245 196 245 Q191 245 188 238 Z" fill="#ff8a96"/>
+              <path d="M183 227 Q197 233 210 225 L208 231 Q197 236 185 232 Z" fill="#fffaf0"/>
+
+              <!-- причёска -->
+              <path d="M103 178 C94 122 126 72 186 68 C242 64 278 104 270 172 C262 154 250 140 232 132 C230 148 214 162 194 164 C174 164 154 172 136 192 C128 182 116 176 103 178 Z" fill="url(#gHair)"/>
+              <path d="M106 160 C98 192 102 222 118 248 C118 222 122 198 134 182 C122 176 112 170 106 160 Z" fill="url(#gHair)"/>
+              <path d="M266 152 C275 180 270 207 257 228 C262 204 258 184 248 166 Z" fill="url(#gHair)"/>
+              <path d="M142 110 C164 88 204 86 232 104" fill="none" stroke="#d99470" stroke-opacity=".38" stroke-width="6" stroke-linecap="round"/>
+              <path d="M126 126 C136 108 150 96 168 88" fill="none" stroke="#f0b08a" stroke-opacity=".28" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M196 96 C214 102 230 114 242 130" fill="none" stroke="#3c1818" stroke-opacity=".3" stroke-width="3.5" stroke-linecap="round"/>
+              <g transform="translate(251 130) rotate(14)">
+                <path d="M0 -13 L3.8 -4 L13.4 -3.2 L6.1 3.2 L8.3 12.6 L0 7.8 L-8.3 12.6 L-6.1 3.2 L-13.4 -3.2 L-3.8 -4 Z" fill="#ffd571" stroke="#b47722" stroke-width="1.6" stroke-linejoin="round"/>
+                <circle cx="-3" cy="-3" r="2.2" fill="#fff" opacity=".7"/>
+              </g>
+            </g>
+
+            <!-- ВИРУС -->
+            <g transform="translate(282 136) scale(0.245) rotate(6)">
+              <g class="gl-virus">
+                <defs>
+                  <radialGradient id="vBody" cx="36%" cy="28%" r="82%">
+                    <stop offset="0" stop-color="#bf90ff"/><stop offset=".4" stop-color="#8245ec"/><stop offset=".82" stop-color="#4c1ca9"/><stop offset="1" stop-color="#2b0c6e"/>
+                  </radialGradient>
+                  <radialGradient id="vKnob" cx="34%" cy="30%" r="78%">
+                    <stop offset="0" stop-color="#f1ffab"/><stop offset=".5" stop-color="#b4f04f"/><stop offset="1" stop-color="#3f9e4d"/>
+                  </radialGradient>
+                  <linearGradient id="vCrown" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#ffc94d"/><stop offset="1" stop-color="#dc8a22"/>
+                  </linearGradient>
+                  <radialGradient id="vIris" cx="42%" cy="38%" r="72%">
+                    <stop offset="0" stop-color="#f1ff9e"/><stop offset=".55" stop-color="#a4f23f"/><stop offset="1" stop-color="#3f992d"/>
+                  </radialGradient>
+                  <filter id="vGlow" x="-60%" y="-60%" width="220%" height="220%">
+                    <feGaussianBlur stdDeviation="14"/>
+                  </filter>
+                  <filter id="vCrownShadow" x="-30%" y="-30%" width="160%" height="180%">
+                    <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#14052f" flood-opacity=".55"/>
+                  </filter>
+                </defs>
+
+                <circle cx="220" cy="234" r="184" fill="#7f43ee" opacity=".24" filter="url(#vGlow)"/>
+
+                <!-- шипы -->
+                <g>
+                  <g transform="translate(74.4 128.2) rotate(-54)">
+                    <line x1="0" y1="34" x2="0" y2="0" stroke="#31106f" stroke-width="13" stroke-linecap="round"/>
+                    <line x1="3" y1="30" x2="3" y2="4" stroke="#b48cff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/>
+                    <circle r="20" fill="url(#vKnob)" stroke="#2a0b63" stroke-width="5"/>
+                    <ellipse cx="-5.6" cy="-6.4" rx="6.4" ry="4.4" fill="#fff" opacity=".38"/>
+                    <circle cx="5" cy="6" r="3.4" fill="#2f8f3f" opacity=".45"/>
+                  </g>
+                  <g transform="translate(201.8 61) rotate(-6)">
+                    <line x1="0" y1="34" x2="0" y2="0" stroke="#31106f" stroke-width="13" stroke-linecap="round"/>
+                    <line x1="3" y1="30" x2="3" y2="4" stroke="#b48cff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/>
+                    <circle r="20" fill="url(#vKnob)" stroke="#2a0b63" stroke-width="5"/>
+                    <ellipse cx="-5.6" cy="-6.4" rx="6.4" ry="4.4" fill="#fff" opacity=".38"/>
+                    <circle cx="5" cy="6" r="3.4" fill="#2f8f3f" opacity=".45"/>
+                  </g>
+                  <g transform="translate(346.6 111.7) rotate(46)">
+                    <line x1="0" y1="34" x2="0" y2="0" stroke="#31106f" stroke-width="13" stroke-linecap="round"/>
+                    <line x1="3" y1="30" x2="3" y2="4" stroke="#b48cff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/>
+                    <circle r="21" fill="url(#vKnob)" stroke="#2a0b63" stroke-width="5"/>
+                    <ellipse cx="-5.9" cy="-6.7" rx="6.7" ry="4.6" fill="#fff" opacity=".38"/>
+                    <circle cx="5.3" cy="6.3" r="3.6" fill="#2f8f3f" opacity=".45"/>
+                  </g>
+                  <g transform="translate(398.3 259) rotate(98)">
+                    <line x1="0" y1="34" x2="0" y2="0" stroke="#31106f" stroke-width="13" stroke-linecap="round"/>
+                    <line x1="3" y1="30" x2="3" y2="4" stroke="#b48cff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/>
+                    <circle r="21" fill="url(#vKnob)" stroke="#2a0b63" stroke-width="5"/>
+                    <ellipse cx="-5.9" cy="-6.7" rx="6.7" ry="4.6" fill="#fff" opacity=".38"/>
+                    <circle cx="5.3" cy="6.3" r="3.6" fill="#2f8f3f" opacity=".45"/>
+                  </g>
+                  <g transform="translate(310 389.8) rotate(150)">
+                    <line x1="0" y1="34" x2="0" y2="0" stroke="#31106f" stroke-width="13" stroke-linecap="round"/>
+                    <line x1="3" y1="30" x2="3" y2="4" stroke="#b48cff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/>
+                    <circle r="20" fill="url(#vKnob)" stroke="#2a0b63" stroke-width="5"/>
+                    <ellipse cx="-5.6" cy="-6.4" rx="6.4" ry="4.4" fill="#fff" opacity=".38"/>
+                    <circle cx="5" cy="6" r="3.4" fill="#2f8f3f" opacity=".45"/>
+                  </g>
+                  <g transform="translate(153.3 400.9) rotate(202)">
+                    <line x1="0" y1="34" x2="0" y2="0" stroke="#31106f" stroke-width="13" stroke-linecap="round"/>
+                    <line x1="3" y1="30" x2="3" y2="4" stroke="#b48cff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/>
+                    <circle r="20" fill="url(#vKnob)" stroke="#2a0b63" stroke-width="5"/>
+                    <ellipse cx="-5.6" cy="-6.4" rx="6.4" ry="4.4" fill="#fff" opacity=".38"/>
+                    <circle cx="5" cy="6" r="3.4" fill="#2f8f3f" opacity=".45"/>
+                  </g>
+                  <g transform="translate(46.9 283.3) rotate(254)">
+                    <line x1="0" y1="34" x2="0" y2="0" stroke="#31106f" stroke-width="13" stroke-linecap="round"/>
+                    <line x1="3" y1="30" x2="3" y2="4" stroke="#b48cff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/>
+                    <circle r="20" fill="url(#vKnob)" stroke="#2a0b63" stroke-width="5"/>
+                    <ellipse cx="-5.6" cy="-6.4" rx="6.4" ry="4.4" fill="#fff" opacity=".38"/>
+                    <circle cx="5" cy="6" r="3.4" fill="#2f8f3f" opacity=".45"/>
+                  </g>
+                </g>
+
+                <!-- тело -->
+                <path d="M220 72 C298 70 362 128 370 212 C378 298 326 368 238 380 C150 392 76 334 68 246 C60 158 122 74 220 72 Z" fill="url(#vBody)" stroke="#2a0b63" stroke-width="7"/>
+                <path d="M104 176 C120 128 160 100 206 96" fill="none" stroke="#eadcff" stroke-width="12" stroke-linecap="round" opacity=".3"/>
+                <path d="M92 214 C92 206 94 198 96 192" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/>
+                <g opacity=".65">
+                  <circle cx="112" cy="266" r="22" fill="#37138a" opacity=".55"/>
+                  <circle cx="312" cy="148" r="18" fill="#d8ff7e" opacity=".2"/>
+                  <circle cx="334" cy="280" r="11" fill="#3b0d7a" opacity=".55"/>
+                  <circle cx="160" cy="344" r="8" fill="#d3acff" opacity=".25"/>
+                  <circle cx="94" cy="232" r="7" fill="#c9ff64" opacity=".4"/>
+                  <circle cx="346" cy="208" r="6" fill="#c9ff64" opacity=".35"/>
+                </g>
+
+                <!-- корона -->
+                <g filter="url(#vCrownShadow)" transform="translate(170 14) rotate(-8 50 24)">
+                  <path d="M4 34 L13 2 L31 20 L50 0 L69 20 L87 2 L96 34 Z" fill="url(#vCrown)" stroke="#915114" stroke-width="3.5" stroke-linejoin="round"/>
+                  <rect x="2" y="30" width="96" height="17" rx="6" fill="url(#vCrown)" stroke="#915114" stroke-width="3.5"/>
+                  <circle cx="13" cy="3" r="5.5" fill="#fff1b0" stroke="#915114" stroke-width="2"/>
+                  <circle cx="50" cy="1" r="6.5" fill="#fff1b0" stroke="#915114" stroke-width="2"/>
+                  <circle cx="87" cy="3" r="5.5" fill="#fff1b0" stroke="#915114" stroke-width="2"/>
+                  <circle cx="22" cy="38.5" r="5" fill="#ee3f57" stroke="#8f1c2e" stroke-width="1.5"/>
+                  <circle cx="50" cy="38.5" r="5.5" fill="#4fe0c0" stroke="#157a69" stroke-width="1.5"/>
+                  <circle cx="78" cy="38.5" r="5" fill="#ee3f57" stroke="#8f1c2e" stroke-width="1.5"/>
+                  <path d="M12 34 L17 14" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+                </g>
+
+                <!-- перепуганное лицо -->
+                <ellipse cx="162" cy="214" rx="33" ry="39" fill="#fffbe6" stroke="#2a0b58" stroke-width="6"/>
+                <circle cx="152" cy="219" r="14" fill="url(#vIris)" stroke="#337a28" stroke-width="2.5"/>
+                <circle cx="150" cy="220" r="6.5" fill="#142008"/>
+                <circle cx="157" cy="210" r="4.4" fill="#fff"/>
+                <ellipse cx="278" cy="214" rx="33" ry="39" fill="#fffbe6" stroke="#2a0b58" stroke-width="6"/>
+                <circle cx="266" cy="219" r="14" fill="url(#vIris)" stroke="#337a28" stroke-width="2.5"/>
+                <circle cx="264" cy="220" r="6.5" fill="#142008"/>
+                <circle cx="271" cy="210" r="4.4" fill="#fff"/>
+                <path d="M128 170 Q158 150 192 168" fill="none" stroke="#2a0b58" stroke-width="12" stroke-linecap="round"/>
+                <path d="M312 170 Q282 150 248 168" fill="none" stroke="#2a0b58" stroke-width="12" stroke-linecap="round"/>
+                <path d="M168 292 Q188 280 204 294 Q220 306 236 292 Q252 280 272 294 Q270 332 246 344 Q222 352 198 344 Q172 336 168 292 Z" fill="#200a3a" stroke="#2a0b58" stroke-width="6" stroke-linejoin="round"/>
+                <ellipse cx="220" cy="337" rx="22" ry="9" fill="#ff5b87"/>
+                <path d="M174 298 Q198 309 220 308 Q244 310 268 297 L265 312 L254 306 L244 317 L232 308 L220 318 L208 308 L196 317 L186 306 L176 313 Z" fill="#fffbe8" stroke="#2a0b58" stroke-width="2.8" stroke-linejoin="round"/>
+
+                <!-- капельки пота -->
+                <path d="M360 146 C350 162 352 176 362 176 C372 176 372 162 360 146 Z" fill="#9fe9ff" stroke="#e8fbff" stroke-width="2"/>
+                <path d="M82 154 C74 167 76 178 84 178 C92 178 92 167 82 154 Z" fill="#9fe9ff" stroke="#e8fbff" stroke-width="2"/>
+                <path d="M346 250 C339 261 341 270 347 270 C353 270 353 261 346 250 Z" fill="#9fe9ff" stroke="#e8fbff" stroke-width="1.5" opacity=".85"/>
+              </g>
+            </g>
+
+            <!-- волшебный заряд -->
+            <g fill="none" stroke-linecap="round">
+              <path d="M226 224 Q280 162 336 190" stroke="#ffd36e" stroke-opacity=".24" stroke-width="12"/>
+              <path d="M226 224 Q280 162 336 190" stroke="#ffe9a8" stroke-opacity=".5" stroke-width="6"/>
+              <path class="gl-beam" d="M226 224 Q280 162 336 190" stroke="#fff6d0" stroke-width="4.2"/>
+            </g>
+            <g class="gl-tw" style="animation-delay:-.4s">
+              <path d="M338 178 l3.2 7.4 7.4 3.2 -7.4 3.2 -3.2 7.4 -3.2 -7.4 -7.4 -3.2 7.4 -3.2 Z" fill="#fff3b0"/>
+              <circle cx="318" cy="170" r="2.4" fill="#fff"/>
+            </g>
+
+            <!-- слой снега (передний, крутится в другую сторону) -->
+            <g class="gl-flurry gl-flurry--b" fill="#fff">
+              <circle cx="150" cy="86" r="1.5" opacity=".55"/><circle cx="228" cy="80" r="1.9" opacity=".6"/>
+              <circle cx="288" cy="112" r="1.4" opacity=".5"/><circle cx="342" cy="148" r="2" opacity=".65"/>
+              <circle cx="96" cy="206" r="1.5" opacity=".5"/><circle cx="120" cy="262" r="2.1" opacity=".65"/>
+              <circle cx="92" cy="284" r="1.4" opacity=".5"/><circle cx="384" cy="216" r="1.5" opacity=".5"/>
+              <circle cx="354" cy="248" r="1.8" opacity=".6"/><circle cx="304" cy="314" r="1.6" opacity=".55"/>
+              <circle cx="240" cy="344" r="2.1" opacity=".65"/><circle cx="172" cy="360" r="1.5" opacity=".5"/>
+              <circle cx="152" cy="304" r="1.7" opacity=".55"/><circle cx="204" cy="270" r="1.3" opacity=".45"/>
+            </g>
+
+            <!-- нижняя дымка -->
+            <path d="M56 330 V400 H424 V330 Q330 360 240 348 Q150 360 56 330 Z" fill="#0a1740" opacity=".18"/>
+          </g>
+
+          <!-- ===== стекло ===== -->
+          <circle cx="240" cy="212" r="173" fill="url(#ngGlass)"/>
+          <path d="M90 160 A166 166 0 0 1 196 56" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="11" stroke-linecap="round"/>
+          <path d="M78 196 A166 166 0 0 1 92 156" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="5" stroke-linecap="round"/>
+          <path d="M384 288 A166 166 0 0 1 324 356" fill="none" stroke="#bfe3ff" stroke-opacity=".24" stroke-width="9" stroke-linecap="round"/>
+          <path d="M348 68 A169 169 0 0 1 392 118" fill="none" stroke="#ffe6bb" stroke-opacity=".28" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="240" cy="212" r="173" fill="none" stroke="url(#ngRim)" stroke-width="7"/>
+          <circle cx="240" cy="212" r="166" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>
+
+          <!-- ===== подставка ===== -->
+          <g>
+            <path d="M112 460 C150 488 330 488 368 460 L360 486 C326 512 154 512 120 486 Z" fill="url(#ngSkirt)"/>
+            <path d="M122 398 C154 424 326 424 358 398 L368 460 C332 488 148 488 112 460 Z" fill="url(#ngBase)"/>
+            <path d="M122 401 C154 427 326 427 358 401" fill="none" stroke="url(#ngGold)" stroke-width="6" stroke-linecap="round"/>
+            <path d="M114 460 C150 487 330 487 366 460" fill="none" stroke="url(#ngGold)" stroke-width="5" stroke-linecap="round"/>
+            <path d="M133 416 C137 434 134 448 130 458" fill="none" stroke="#ff9aa2" stroke-opacity=".32" stroke-width="6" stroke-linecap="round"/>
+            <path d="M347 416 C343 434 346 448 350 458" fill="none" stroke="#ffcf7a" stroke-opacity=".18" stroke-width="5" stroke-linecap="round"/>
+
+            <!-- табличка -->
+            <rect x="150" y="424" width="180" height="44" rx="12" fill="url(#ngPlate)" stroke="#7a4813" stroke-width="2.5"/>
+            <rect x="155" y="429" width="170" height="34" rx="8" fill="none" stroke="#fff3c4" stroke-opacity=".55" stroke-width="1.5"/>
+            <text x="240" y="455" text-anchor="middle" font-family="'Marck Script','Segoe Script',cursive" font-size="26.5" fill="#4a1e0a">Вирус, брысь!</text>
+            <circle cx="163" cy="446" r="2.2" fill="#8a4f17"/><circle cx="317" cy="446" r="2.2" fill="#8a4f17"/>
+
+            <!-- ободок, в который вставлен шар -->
+            <ellipse cx="240" cy="393" rx="130" ry="26" fill="url(#ngCollar)"/>
+            <path d="M110 393 A130 26 0 0 0 370 393" fill="none" stroke="url(#ngGold)" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M140 406 A106 18 0 0 0 214 416" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="actions">
+      <a class="play-btn" href="game.html">
+        <span>Начать бой</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <ul class="chips" aria-label="Что будет в игре">
+        <li><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ico-tap"/></svg>Тапай по вирусу</li>
+        <li><svg viewBox="0 0 96 96" aria-hidden="true"><use href="#ico-vit"/></svg>Витаминки <b>×2</b></li>
+        <li><svg viewBox="0 0 96 96" aria-hidden="true"><use href="#ico-tea"/></svg>Лимонный чай <b>+25</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <footer class="foot">
+    Игра «Вирус, брысь!» — работает на телефоне и компьютере<span class="foot-dot">·</span>успей до полуночи!
+  </footer>
+</main>
+
 </body>
 </html>
