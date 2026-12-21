@@ -6,8 +6,6 @@
 
 /* ---------- Настройки баланса ---------- */
 const CONFIG = {
-  timeLimit: 90,
-  bossHp: 3600,
   heroMax: 100,
   baseDamage: 10,
   comboWindow: 1.25,
@@ -29,12 +27,103 @@ const CONFIG = {
   loseOverlayDelay: 950,
   storageBest: 'virusBrys.best.v1',
   storageMute: 'virusBrys.muted.v1',
-  phases: [
-    { num: 1, label: 'Фаза 1 · Наглый вирус', attackEvery: [5.2, 6.4], damage: 9, buffEvery: [3.9, 4.7] },
-    { num: 2, label: 'Фаза 2 · Вирус злится', attackEvery: [4.0, 5.0], damage: 11, buffEvery: [3.5, 4.3] },
-    { num: 3, label: 'Фаза 3 · Последний рывок', attackEvery: [2.9, 3.8], damage: 13, buffEvery: [3.1, 3.9] }
-  ]
+  storageProfile: 'virusBrys.profile.v1',
+  shopMultStep: 0.2,
+  shopCritStep: 0.04,
+  shopVitStep: 1,
+  shopTeaStep: 5,
+  shopTimeStep: 4,
+  replayRewardRate: 0.4
 };
+
+const PHASE_LABELS = ['Фаза 1 · Наглый вирус', 'Фаза 2 · Вирус злится', 'Фаза 3 · Последний рывок'];
+
+/* ---------- 6 уровней кампании ---------- */
+const LEVELS = [
+  {
+    num: 1, name: 'Первый чих', tagline: 'Знакомство с Простудой',
+    timeLimit: 90, bossHp: 3600, hitMult: 1.0, reward: 60,
+    phases: [
+      { num: 1, label: PHASE_LABELS[0], attackEvery: [5.2, 6.4], damage: 9, buffEvery: [3.9, 4.7] },
+      { num: 2, label: PHASE_LABELS[1], attackEvery: [4.0, 5.0], damage: 11, buffEvery: [3.5, 4.3] },
+      { num: 3, label: PHASE_LABELS[2], attackEvery: [2.9, 3.8], damage: 13, buffEvery: [3.1, 3.9] }
+    ]
+  },
+  {
+    num: 2, name: 'Насморк-задира', tagline: 'Вирус чихает чаще',
+    timeLimit: 90, bossHp: 6000, hitMult: 1.2, reward: 90,
+    phases: [
+      { num: 1, label: PHASE_LABELS[0], attackEvery: [4.8, 6.0], damage: 10, buffEvery: [3.8, 4.6] },
+      { num: 2, label: PHASE_LABELS[1], attackEvery: [3.7, 4.7], damage: 12, buffEvery: [3.4, 4.2] },
+      { num: 3, label: PHASE_LABELS[2], attackEvery: [2.7, 3.6], damage: 14, buffEvery: [3.0, 3.8] }
+    ]
+  },
+  {
+    num: 3, name: 'Ледяной ветер', tagline: 'Держи иммунитет в тепле',
+    timeLimit: 90, bossHp: 9000, hitMult: 1.45, reward: 130,
+    phases: [
+      { num: 1, label: PHASE_LABELS[0], attackEvery: [4.4, 5.6], damage: 11, buffEvery: [3.7, 4.5] },
+      { num: 2, label: PHASE_LABELS[1], attackEvery: [3.4, 4.4], damage: 13, buffEvery: [3.3, 4.1] },
+      { num: 3, label: PHASE_LABELS[2], attackEvery: [2.5, 3.4], damage: 15, buffEvery: [2.9, 3.7] }
+    ]
+  },
+  {
+    num: 4, name: 'Метель за окном', tagline: 'Атаки всё злее',
+    timeLimit: 90, bossHp: 12800, hitMult: 1.75, reward: 180,
+    phases: [
+      { num: 1, label: PHASE_LABELS[0], attackEvery: [4.1, 5.2], damage: 12, buffEvery: [3.6, 4.4] },
+      { num: 2, label: PHASE_LABELS[1], attackEvery: [3.2, 4.1], damage: 14, buffEvery: [3.2, 4.0] },
+      { num: 3, label: PHASE_LABELS[2], attackEvery: [2.3, 3.2], damage: 16, buffEvery: [2.8, 3.6] }
+    ]
+  },
+  {
+    num: 5, name: 'Мороз-проказник', tagline: 'Почти главный босс',
+    timeLimit: 90, bossHp: 17500, hitMult: 2.1, reward: 240,
+    phases: [
+      { num: 1, label: PHASE_LABELS[0], attackEvery: [3.8, 4.9], damage: 13, buffEvery: [3.5, 4.3] },
+      { num: 2, label: PHASE_LABELS[1], attackEvery: [3.0, 3.9], damage: 15, buffEvery: [3.1, 3.9] },
+      { num: 3, label: PHASE_LABELS[2], attackEvery: [2.1, 3.0], damage: 17, buffEvery: [2.7, 3.5] }
+    ]
+  },
+  {
+    num: 6, name: 'Главный вирус', tagline: 'Простуда атакует всерьёз',
+    timeLimit: 90, bossHp: 23500, hitMult: 2.5, reward: 320,
+    phases: [
+      { num: 1, label: PHASE_LABELS[0], attackEvery: [3.5, 4.6], damage: 14, buffEvery: [3.4, 4.2] },
+      { num: 2, label: PHASE_LABELS[1], attackEvery: [2.8, 3.7], damage: 16, buffEvery: [3.0, 3.8] },
+      { num: 3, label: PHASE_LABELS[2], attackEvery: [1.9, 2.8], damage: 18, buffEvery: [2.6, 3.4] }
+    ]
+  }
+];
+
+/* ---------- Магазин улучшений ---------- */
+const SHOP = [
+  {
+    id: 'mult', name: 'Множитель удара', desc: '+20% к урону каждого тапа', icon: 'ico-mult',
+    max: 5, costs: [40, 70, 110, 160, 230],
+    effect: (lv) => '+' + (lv * 20) + '% урона', short: (lv) => '×' + (1 + lv * 0.2).toFixed(2).replace('.', ',')
+  },
+  {
+    id: 'crit', name: 'Меткий удар', desc: '+4% к шансу крита (урон ×2)', icon: 'ico-crit',
+    max: 5, costs: [35, 60, 90, 130, 180],
+    effect: (lv) => '+' + (lv * 4) + '% крита'
+  },
+  {
+    id: 'vit', name: 'Витаминный запас', desc: '+1 с к действию витаминки', icon: 'ico-vit',
+    max: 5, costs: [35, 55, 85, 120, 170],
+    effect: (lv) => '+' + lv + ' с'
+  },
+  {
+    id: 'tea', name: 'Крепкий чай', desc: '+5 к иммунитету за чашку чая', icon: 'ico-tea',
+    max: 5, costs: [30, 50, 80, 115, 160],
+    effect: (lv) => '+' + (lv * 5) + ' к чаю'
+  },
+  {
+    id: 'time', name: 'Быстрые часы', desc: '+4 с к времени боя', icon: 'ico-clock',
+    max: 5, costs: [45, 75, 110, 150, 200],
+    effect: (lv) => '+' + (lv * 4) + ' с'
+  }
+];
 
 const CLOCK_START = 23 * 3600 + 58 * 60 + 30; // 23:58:30
 const CLOCK_END = 24 * 3600;                 // 00:00:00
@@ -49,7 +138,11 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
 const randInt = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-const phaseCfg = (num) => CONFIG.phases[(num || state.phase) - 1];
+const phaseCfg = (num) => {
+  const lv = LEVELS[clamp((state.level || 1), 1, LEVELS.length) - 1];
+  return lv.phases[clamp((num || state.phase), 1, lv.phases.length) - 1];
+};
+const fmtMult = (n) => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
 const fmtInt = (n) => Math.max(0, Math.round(n)).toLocaleString('ru-RU');
 const fmtBattleTime = (sec) => {
   sec = Math.max(0, sec);
@@ -69,6 +162,7 @@ const els = {
   game: $('game'),
   hud: $('hud'),
   bossPanel: document.querySelector('.boss-panel'),
+  bossName: $('bossName'),
   clockPill: $('clockPill'),
   timerText: $('timerText'),
   scoreText: $('scoreText'),
@@ -89,6 +183,7 @@ const els = {
   hpFill: $('hpFill'),
   vitaminChip: $('vitaminChip'),
   vitaminTime: $('vitaminTime'),
+  multText: $('multText'),
   stateChip: $('stateChip'),
   snowCanvas: $('snowCanvas'),
   fxCanvas: $('fxCanvas'),
@@ -112,10 +207,23 @@ const els = {
   introOverlay: $('introOverlay'),
   bestChip: $('bestChip'),
   bestScore: $('bestScore'),
+  introCoins: $('introCoins'),
+  tabLevels: $('tabLevels'),
+  tabShop: $('tabShop'),
+  panelLevels: $('panelLevels'),
+  panelShop: $('panelShop'),
+  levelGrid: $('levelGrid'),
+  levelSummary: $('levelSummary'),
+  levelsProgress: $('levelsProgress'),
+  shopTabCoins: $('shopTabCoins'),
+  shopCoins: $('shopCoins'),
+  shopList: $('shopList'),
+  menuToast: $('menuToast'),
   startBtn: $('startBtn'),
   pauseOverlay: $('pauseOverlay'),
   resumeBtn: $('resumeBtn'),
   restartFromPauseBtn: $('restartFromPauseBtn'),
+  pauseMenuBtn: $('pauseMenuBtn'),
   resultOverlay: $('resultOverlay'),
   resultCard: $('resultCard'),
   resultRibbon: $('resultRibbon'),
@@ -130,7 +238,13 @@ const els = {
   statRank: $('statRank'),
   recoveredChip: $('recoveredChip'),
   newRecord: $('newRecord'),
+  resultReward: $('resultReward'),
+  statCoins: $('statCoins'),
+  unlockNote: $('unlockNote'),
+  nextLevelBtn: $('nextLevelBtn'),
   againBtn: $('againBtn'),
+  resultShopBtn: $('resultShopBtn'),
+  resultMenuBtn: $('resultMenuBtn'),
   live: $('live'),
   tplVitamin: $('tplVitamin'),
   tplTea: $('tplTea')
@@ -144,6 +258,66 @@ function saveBest(value) {
   try { localStorage.setItem(CONFIG.storageBest, String(value)); } catch (e) { /* приватный режим */ }
 }
 let bestScore = readBest();
+
+/* ---------- Прогресс: уровни, монеты, магазин ---------- */
+function levelByNum(num) {
+  return LEVELS[clamp(parseInt(num, 10) || 1, 1, LEVELS.length) - 1];
+}
+function shopDef(id) {
+  return SHOP.find((s) => s.id === id) || null;
+}
+function defaultProfile() {
+  const shop = {};
+  SHOP.forEach((s) => { shop[s.id] = 0; });
+  return { coins: 0, unlocked: 1, selected: 1, shop, won: {} };
+}
+function readProfile() {
+  const base = defaultProfile();
+  try {
+    const raw = JSON.parse(localStorage.getItem(CONFIG.storageProfile) || 'null');
+    if (!raw || typeof raw !== 'object') return base;
+    base.coins = Math.max(0, Math.floor(Number(raw.coins) || 0));
+    base.unlocked = clamp(parseInt(raw.unlocked, 10) || 1, 1, LEVELS.length);
+    base.selected = clamp(parseInt(raw.selected, 10) || 1, 1, base.unlocked);
+    SHOP.forEach((s) => {
+      base.shop[s.id] = clamp(parseInt(raw.shop && raw.shop[s.id], 10) || 0, 0, s.max);
+    });
+    if (raw.won && typeof raw.won === 'object') {
+      LEVELS.forEach((lv) => { if (raw.won[lv.num]) base.won[lv.num] = true; });
+    }
+    return base;
+  } catch (e) {
+    return base;
+  }
+}
+let profile = readProfile();
+function saveProfile() {
+  try { localStorage.setItem(CONFIG.storageProfile, JSON.stringify(profile)); } catch (e) { /* приватный режим */ }
+}
+function shopLv(id) {
+  const def = shopDef(id);
+  if (!def) return 0;
+  return clamp(parseInt(profile.shop[id], 10) || 0, 0, def.max);
+}
+function computeRound(levelNum) {
+  const lv = levelByNum(levelNum);
+  const vitLv = shopLv('vit');
+  return {
+    level: lv.num,
+    timeLimit: lv.timeLimit + shopLv('time') * CONFIG.shopTimeStep,
+    bossHp: lv.bossHp,
+    levelHitMult: lv.hitMult,
+    shopHitBonus: shopLv('mult') * CONFIG.shopMultStep,
+    hitMult: lv.hitMult + shopLv('mult') * CONFIG.shopMultStep,
+    critChance: clamp(CONFIG.critChance + shopLv('crit') * CONFIG.shopCritStep, 0, 1),
+    vitDuration: CONFIG.vitaminDuration + vitLv * CONFIG.shopVitStep,
+    vitMax: CONFIG.vitaminMax + vitLv * CONFIG.shopVitStep,
+    teaHeal: CONFIG.teaHeal + shopLv('tea') * CONFIG.shopTeaStep
+  };
+}
+function wonCount() {
+  return LEVELS.reduce((n, lv) => n + (profile.won[lv.num] ? 1 : 0), 0);
+}
 
 /* ---------- Таймеры (сбрасываются при рестарте) ---------- */
 const timers = new Set();
@@ -167,11 +341,13 @@ function retrigger(node, cls, ms) {
 /* ---------- Состояние игры ---------- */
 const state = {
   mode: 'intro',
+  level: 1,
+  round: null,
   gameTime: 0,
-  timeLeft: CONFIG.timeLimit,
+  timeLeft: 0,
   hp: CONFIG.heroMax,
-  bossHp: CONFIG.bossHp,
-  bossMax: CONFIG.bossHp,
+  bossHp: 0,
+  bossMax: 0,
   score: 0,
   combo: 0,
   maxCombo: 0,
@@ -198,6 +374,8 @@ const state = {
   newRecord: false,
   prevBest: 0,
   winBonus: 0,
+  coinsEarned: 0,
+  unlockLevel: 0,
   celebration: null
 };
 
@@ -276,10 +454,12 @@ function setClockAngles(totalSec) {
 }
 function updateClockForBattle() {
   if (clockSpin) return;
-  setClockAngles(CLOCK_START + clamp(state.gameTime, 0, CONFIG.timeLimit));
+  const limit = state.round ? state.round.timeLimit : 0;
+  setClockAngles(CLOCK_START + clamp(state.gameTime, 0, limit));
 }
 function startClockSpinToMidnight() {
-  const from = CLOCK_START + clamp(state.gameTime, 0, CONFIG.timeLimit);
+  const limit = state.round ? state.round.timeLimit : 0;
+  const from = CLOCK_START + clamp(state.gameTime, 0, limit);
   clockSpin = { start: performance.now(), dur: REDUCED_MOTION ? 300 : 1250, from, to: CLOCK_END };
 }
 function updateClockSpin(now) {
@@ -641,6 +821,19 @@ const Sound = (() => {
       sfx((t) => {
         bell(sfxBus, 1174.66, t + 0.08, 0.35, 0.035);
         bell(sfxBus, 1567.98, t + 0.16, 0.35, 0.03);
+      });
+    },
+    buy() {
+      sfx((t) => {
+        [1046.5, 1318.5, 1568, 2093].forEach((f, i) => bell(sfxBus, f, t + i * 0.055, 0.5 + i * 0.06, 0.11 - i * 0.012));
+        osc(sfxBus, { type: 'triangle', f0: 523.25, at: t, dur: 0.45, vol: 0.085, attack: 0.015 });
+        noise(sfxBus, { at: t + 0.05, dur: 0.38, vol: 0.04, type: 'highpass', f0: 3600, f1: 7800, q: 0.5, attack: 0.12 });
+      });
+    },
+    deny() {
+      sfx((t) => {
+        osc(sfxBus, { type: 'triangle', f0: 250, f1: 200, at: t, dur: 0.14, vol: 0.13 });
+        osc(sfxBus, { type: 'triangle', f0: 195, f1: 155, at: t + 0.12, dur: 0.18, vol: 0.11 });
       });
     },
     win() {
@@ -1239,7 +1432,8 @@ function addScore(points) {
 }
 
 function updateTimerUI() {
-  const left = Math.max(0, CONFIG.timeLimit - state.gameTime);
+  const limit = state.round ? state.round.timeLimit : 90;
+  const left = Math.max(0, limit - state.gameTime);
   state.timeLeft = left;
   els.timerText.textContent = fmtCountdown(left);
   const urgent = left <= 10 && left > 0 && state.mode === 'playing';
@@ -1250,8 +1444,9 @@ function updateBossUI() {
   const pct = clamp((state.bossHp / state.bossMax) * 100, 0, 100);
   els.bossFill.style.width = pct.toFixed(2) + '%';
   els.bossBar.setAttribute('aria-valuenow', String(Math.round(pct)));
-  els.bossHpText.textContent = Math.max(0, Math.ceil(state.bossHp)) + ' / ' + state.bossMax;
+  els.bossHpText.textContent = fmtInt(Math.max(0, Math.ceil(state.bossHp))) + ' / ' + fmtInt(state.bossMax);
   els.bossPanel.dataset.phase = String(state.phase);
+  els.bossName.textContent = 'Ур. ' + state.level + ' · ' + levelByNum(state.level).name;
   els.phaseLabel.textContent = phaseCfg(state.phase).label;
 }
 
@@ -1278,6 +1473,7 @@ function updateHeroUI() {
   els.vitaminChip.hidden = !active;
   if (active) els.vitaminTime.textContent = String(Math.max(1, Math.ceil(state.vitaminTime)));
   els.girlBob.classList.toggle('has-vitamin', active && state.mode !== 'lose' && state.mode !== 'intro');
+  if (els.multText) els.multText.textContent = '×' + fmtMult(state.round ? state.round.hitMult : 1);
 }
 
 /* ---------- Баннер фазы ---------- */
@@ -1418,17 +1614,20 @@ function collectBuff(buff, auto) {
   if (buff.type === 'vit') {
     state.vitaminCaught++;
     const wasActive = state.vitaminTime > 0;
+    const beforeVit = state.vitaminTime;
     state.vitaminTime = wasActive
-      ? Math.min(CONFIG.vitaminMax, state.vitaminTime + CONFIG.vitaminExtend)
-      : CONFIG.vitaminDuration;
+      ? Math.min(state.round.vitMax, state.vitaminTime + CONFIG.vitaminExtend)
+      : state.round.vitDuration;
+    const extended = state.vitaminTime - beforeVit > 0.05;
     addScore(120);
-    floatText(wasActive ? 'Витаминка! Ещё +3,5 с' : 'Витаминка! Урон ×2', g.x, g.headY - 4, 'float-text--vit');
+    floatText(wasActive && extended ? 'Витаминка! Ещё +3,5 с' : 'Витаминка! Урон ×2', g.x, g.headY - 4, 'float-text--vit');
     say('girl', wasActive ? 'Ещё витаминок! Урон ×2!' : 'Витаминка! Теперь урон ×2!', 1300);
     Sound.vitamin();
   } else {
     state.teaCaught++;
     const before = state.hp;
-    state.hp = Math.min(CONFIG.heroMax, state.hp + CONFIG.teaHeal);
+    const heal = state.round ? state.round.teaHeal : CONFIG.teaHeal;
+    state.hp = Math.min(CONFIG.heroMax, state.hp + heal);
     const healed = Math.round(state.hp - before);
     addScore(100);
     if (healed > 0) {
@@ -1664,8 +1863,8 @@ function attack() {
 
   const comboMult = 1 + Math.min(CONFIG.comboBonusMax, (state.combo - 1) * CONFIG.comboStep);
   const vitActive = state.vitaminTime > 0;
-  const crit = Math.random() < CONFIG.critChance;
-  let dmg = CONFIG.baseDamage * comboMult;
+  const crit = Math.random() < state.round.critChance;
+  let dmg = CONFIG.baseDamage * state.round.hitMult * comboMult;
   if (vitActive) dmg *= CONFIG.vitaminMult;
   if (crit) dmg *= CONFIG.critMult;
   dmg = Math.max(1, Math.round(dmg));
@@ -1705,10 +1904,11 @@ function attack() {
 }
 
 function updateBattle(dt) {
+  const limit = state.round.timeLimit;
   state.gameTime += dt;
   updateTimerUI();
-  if (state.gameTime >= CONFIG.timeLimit) {
-    state.gameTime = CONFIG.timeLimit;
+  if (state.gameTime >= limit) {
+    state.gameTime = limit;
     updateTimerUI();
     updateClockForBattle();
     loseGame('time');
@@ -1716,7 +1916,7 @@ function updateBattle(dt) {
   }
 
   // тиканье последних 10 секунд
-  const left = CONFIG.timeLimit - state.gameTime;
+  const left = limit - state.gameTime;
   if (left <= 10 && left > 0) {
     const sec = Math.ceil(left);
     if (state.tickSecond !== sec) {
@@ -1766,10 +1966,11 @@ function commitBest() {
   }
 }
 
-function rankForWin(score) {
-  if (score >= 6600) return 'Легенда Нового года';
-  if (score >= 6100) return 'Гроза вирусов';
-  if (score >= 5550) return 'Зимняя героиня';
+function rankForWin() {
+  const ratio = state.score / Math.max(1, state.bossMax);
+  if (ratio >= 6600 / 3600) return 'Легенда Нового года';
+  if (ratio >= 6100 / 3600) return 'Гроза вирусов';
+  if (ratio >= 5550 / 3600) return 'Зимняя героиня';
   return 'Стойкий боец';
 }
 
@@ -1790,10 +1991,26 @@ function winGame() {
   if (state.mode !== 'playing') return;
   state.mode = 'win';
   state.winTime = state.gameTime;
-  state.timeLeft = Math.max(0, CONFIG.timeLimit - state.gameTime);
+  state.timeLeft = Math.max(0, state.round.timeLimit - state.gameTime);
   state.hpAtWin = state.hp;
   state.winBonus = Math.round(state.timeLeft * 25 + state.hpAtWin * 8 + 300);
   addScore(state.winBonus);
+
+  // Монеты, открытие следующего уровня и сохранение прогресса
+  const lv = levelByNum(state.level);
+  const firstClear = !profile.won[lv.num];
+  const baseCoins = firstClear ? lv.reward : Math.ceil(lv.reward * CONFIG.replayRewardRate);
+  const extraCoins = Math.ceil(state.timeLeft) + Math.round(state.hpAtWin * 0.4);
+  state.coinsEarned = baseCoins + extraCoins;
+  profile.coins += state.coinsEarned;
+  profile.won[lv.num] = true;
+  state.unlockLevel = 0;
+  if (firstClear && lv.num < LEVELS.length && profile.unlocked <= lv.num) {
+    profile.unlocked = lv.num + 1;
+    state.unlockLevel = lv.num + 1;
+    profile.selected = profile.unlocked;
+  }
+  saveProfile();
 
   const v = getVirusAnchor();
   state.bossHp = 0;
@@ -1824,7 +2041,7 @@ function winGame() {
   els.timerText.textContent = '00:00';
   els.bossFill.style.width = '0%';
   els.bossBar.setAttribute('aria-valuenow', '0');
-  els.bossHpText.textContent = '0 / ' + state.bossMax;
+  els.bossHpText.textContent = '0 / ' + fmtInt(state.bossMax);
   els.bossPanel.dataset.phase = 'win';
   els.phaseLabel.textContent = 'Побеждён!';
   updateHeroUI();
@@ -1856,8 +2073,10 @@ function loseGame(reason) {
   if (state.mode !== 'playing') return;
   state.mode = 'lose';
   state.loseReason = reason;
-  if (reason === 'time') state.gameTime = CONFIG.timeLimit;
-  state.timeLeft = Math.max(0, CONFIG.timeLimit - state.gameTime);
+  state.coinsEarned = 0;
+  state.unlockLevel = 0;
+  if (reason === 'time') state.gameTime = state.round.timeLimit;
+  state.timeLeft = Math.max(0, state.round.timeLimit - state.gameTime);
   state.winding = false;
   state.combo = 0;
   state.vitaminTime = 0;
@@ -1918,29 +2137,58 @@ function showResult(win) {
   els.resultCard.classList.toggle('is-lose', !win);
   if (els.resultBadgeUse) els.resultBadgeUse.setAttribute('href', win ? '#ico-tap' : '#ico-heart');
 
+  const lv = levelByNum(state.level);
+  const limit = state.round.timeLimit;
   els.statScore.textContent = fmtInt(state.score);
-  els.statTime.textContent = fmtBattleTime(win ? state.winTime : Math.min(state.gameTime, CONFIG.timeLimit));
+  els.statTime.textContent = fmtBattleTime(win ? state.winTime : Math.min(state.gameTime, limit));
   els.statCombo.textContent = '×' + Math.max(1, state.maxCombo);
   els.statBuffs.textContent = String(state.buffsCaught);
 
   if (win) {
-    els.resultRibbon.textContent = 'Победа!';
-    els.resultEyebrow.textContent = 'куранты бьют · 00:00';
+    const final = state.level >= LEVELS.length;
+    els.resultRibbon.textContent = final ? 'Финал пройден!' : 'Победа!';
+    els.resultEyebrow.textContent = 'Уровень ' + state.level + ' · куранты бьют · 00:00';
     els.resultTitle.textContent = 'С Новым годом!';
-    els.resultLead.textContent = 'Вирус побеждён — ты снова здорова!';
-    els.statRank.textContent = rankForWin(state.score);
+    els.resultLead.textContent = final
+      ? 'Главный вирус «Простуда» побеждён — все 6 уровней пройдены!'
+      : 'Уровень ' + state.level + ' пройден — вирус «Простуда» побеждён!';
+    els.statRank.textContent = rankForWin();
     els.recoveredChip.hidden = false;
     els.recoveredChip.textContent = 'Иммунитет ' + Math.round(state.hp) + '% · Здорова!';
     els.newRecord.hidden = !state.newRecord;
-    els.againBtn.querySelector('span').textContent = 'Играть ещё';
+
+    els.resultReward.hidden = false;
+    els.statCoins.textContent = '+' + fmtInt(state.coinsEarned);
+    if (state.unlockLevel) {
+      const next = levelByNum(state.unlockLevel);
+      els.unlockNote.hidden = false;
+      els.unlockNote.textContent = 'Открыт уровень ' + next.num + ' · ' + next.name;
+    } else if (final) {
+      els.unlockNote.hidden = false;
+      els.unlockNote.textContent = 'Все 6 уровней пройдены!';
+    } else {
+      els.unlockNote.hidden = true;
+    }
+
+    const hasNext = state.level < LEVELS.length;
+    els.nextLevelBtn.hidden = !hasNext;
+    if (hasNext) els.nextLevelBtn.querySelector('span').textContent = 'Уровень ' + (state.level + 1);
+    els.againBtn.classList.toggle('btn-main', !hasNext);
+    els.againBtn.classList.toggle('btn-ghost', hasNext);
+    els.againBtn.querySelector('span').textContent = hasNext ? 'Ещё раз' : 'Играть ещё';
   } else {
     const byTime = state.loseReason === 'time';
+    els.resultReward.hidden = true;
+    els.unlockNote.hidden = true;
+    els.nextLevelBtn.hidden = true;
+    els.againBtn.classList.add('btn-main');
+    els.againBtn.classList.remove('btn-ghost');
     els.resultRibbon.textContent = byTime ? 'Полночь наступила' : 'Простуда одолела';
-    els.resultEyebrow.textContent = byTime ? '00:00 · Новый год без победы' : 'иммунитет 0% · нужен чай';
+    els.resultEyebrow.textContent = 'Уровень ' + state.level + (byTime ? ' · 00:00 · без победы' : ' · иммунитет 0%');
     els.resultTitle.textContent = byTime ? 'Не успела…' : 'Вирус победил… пока';
     els.resultLead.textContent = byTime
-      ? 'Куранты бьют, а вирус всё ещё здесь. В следующий раз тапай быстрее и не пропускай витаминки!'
-      : 'Девочка совсем расклеилась. Лови лимонный чай и витаминки, чтобы продержаться до полуночи!';
+      ? 'Куранты бьют, а вирус всё ещё здесь. Тапай быстрее, лови витаминки и загляни в магазин!'
+      : 'Девочка совсем расклеилась. Лови лимонный чай и витаминки — или прокачай иммунитет в магазине!';
     els.statRank.textContent = rankForLose();
     els.recoveredChip.hidden = true;
     els.newRecord.hidden = true;
@@ -1949,10 +2197,268 @@ function showResult(win) {
 
   void els.resultOverlay.offsetWidth;
   els.resultOverlay.classList.add('is-open');
+  const focusBtn = (win && state.level < LEVELS.length) ? els.nextLevelBtn : els.againBtn;
   later(() => {
     if (els.resultOverlay.hidden) return;
-    try { els.againBtn.focus({ preventScroll: true }); } catch (e) { els.againBtn.focus(); }
+    try { focusBtn.focus({ preventScroll: true }); } catch (e) { focusBtn.focus(); }
   }, 90);
+}
+
+/* ============================================================
+   Меню: уровни, магазин, прогресс
+   ============================================================ */
+let menuTab = 'levels';
+let toastTimer = null;
+
+function showMenuToast(text) {
+  if (!els.menuToast) return;
+  els.menuToast.textContent = text;
+  els.menuToast.classList.remove('is-show');
+  void els.menuToast.offsetWidth;
+  els.menuToast.classList.add('is-show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastTimer = null;
+    if (els.menuToast) els.menuToast.classList.remove('is-show');
+  }, 2300);
+}
+
+function updateMenuCoins() {
+  const txt = fmtInt(profile.coins);
+  if (els.introCoins) els.introCoins.textContent = txt;
+  if (els.shopCoins) els.shopCoins.textContent = txt;
+  if (els.shopTabCoins) els.shopTabCoins.textContent = txt;
+}
+
+function switchMenuTab(tab, focusTab) {
+  menuTab = tab === 'shop' ? 'shop' : 'levels';
+  const isShop = menuTab === 'shop';
+  if (els.tabLevels) {
+    els.tabLevels.classList.toggle('is-active', !isShop);
+    els.tabLevels.setAttribute('aria-selected', String(!isShop));
+    els.tabLevels.tabIndex = isShop ? -1 : 0;
+  }
+  if (els.tabShop) {
+    els.tabShop.classList.toggle('is-active', isShop);
+    els.tabShop.setAttribute('aria-selected', String(isShop));
+    els.tabShop.tabIndex = isShop ? 0 : -1;
+  }
+  if (els.panelLevels) els.panelLevels.hidden = isShop;
+  if (els.panelShop) els.panelShop.hidden = !isShop;
+  if (els.startBtn) els.startBtn.hidden = isShop;
+  if (focusTab) {
+    const t = isShop ? els.tabShop : els.tabLevels;
+    if (t) { try { t.focus({ preventScroll: true }); } catch (e) { /* ок */ } }
+  }
+}
+
+function renderLevels(focusLevel) {
+  const done = wonCount();
+  if (els.levelsProgress) els.levelsProgress.textContent = done + ' / ' + LEVELS.length;
+  const selNum = clamp(profile.selected, 1, profile.unlocked);
+  els.levelGrid.innerHTML = LEVELS.map((lv) => {
+    const unlocked = lv.num <= profile.unlocked;
+    const isDone = !!profile.won[lv.num];
+    const isSel = lv.num === selNum;
+    const lvRound = computeRound(lv.num);
+    const icon = !unlocked ? 'ico-lock' : isDone ? 'ico-check' : '';
+    const cls = 'level-card' + (isSel ? ' is-selected' : '') + (unlocked ? '' : ' is-locked') + (isDone ? ' is-done' : '');
+    const status = unlocked ? (isDone ? 'Пройден. ' : 'Открыт. ') : 'Закрыт. ';
+    const tagline = unlocked ? lv.tagline : 'Пройди ур. ' + (lv.num - 1);
+    return '<button class="' + cls + '" type="button" data-level="' + lv.num + '" aria-pressed="' + isSel + '"'
+      + (unlocked ? '' : ' aria-disabled="true"')
+      + ' aria-label="Уровень ' + lv.num + '. ' + lv.name + '. ' + status + 'Здоровье вируса ' + fmtInt(lvRound.bossHp)
+      + ', время ' + lvRound.timeLimit + ' секунд, награда ' + lv.reward + ' монет.">'
+      + '<span class="level-top"><span class="level-num">' + lv.num + '</span>'
+      + '<span class="level-state">' + (icon ? '<svg viewBox="0 0 96 96" aria-hidden="true"><use href="#' + icon + '"/></svg>' : '') + '</span></span>'
+      + '<span class="level-name">' + lv.name + '</span>'
+      + '<span class="level-tag">' + tagline + '</span>'
+      + '<span class="level-foot"><span class="level-meta">' + fmtInt(lvRound.bossHp) + ' HP · ' + lvRound.timeLimit + ' с</span>'
+      + '<span class="level-reward"><svg viewBox="0 0 96 96" aria-hidden="true"><use href="#ico-coin"/></svg><b>+' + lv.reward + '</b></span></span>'
+      + '</button>';
+  }).join('');
+  if (focusLevel) {
+    const card = els.levelGrid.querySelector('.level-card[data-level="' + focusLevel + '"]');
+    if (card) { try { card.focus({ preventScroll: true }); } catch (e) { /* ок */ } }
+  }
+
+  const sel = levelByNum(selNum);
+  const sr = computeRound(sel.num);
+  const shopPart = sr.shopHitBonus > 0
+    ? 'уровень ×' + fmtMult(sr.levelHitMult) + ' + магазин +' + fmtMult(sr.shopHitBonus)
+    : 'множитель уровня';
+  els.levelSummary.innerHTML = 'Уровень ' + sel.num + ' · <b>' + sel.name + '</b>: урон <b>×' + fmtMult(sr.hitMult) + '</b>'
+    + ' <span>(' + shopPart + ')</span>, здоровье вируса <b>' + fmtInt(sr.bossHp) + '</b>, время <b>' + sr.timeLimit + ' с</b>.';
+  els.startBtn.querySelector('span').textContent = (profile.won[sel.num] ? 'Играть ещё' : 'Начать бой') + ' · Ур. ' + sel.num;
+}
+
+function renderShop() {
+  updateMenuCoins();
+  let anyOffer = false;
+  els.shopList.innerHTML = SHOP.map((def) => {
+    const lv = shopLv(def.id);
+    const maxed = lv >= def.max;
+    const cost = maxed ? 0 : def.costs[lv];
+    const can = !maxed && profile.coins >= cost;
+    if (can) anyOffer = true;
+    const shortBy = maxed ? 0 : Math.max(0, cost - profile.coins);
+    let pips = '';
+    for (let i = 0; i < def.max; i++) pips += '<i class="' + (i < lv ? 'is-on' : '') + '"></i>';
+    const now = lv > 0 ? ' · сейчас ' + def.effect(lv) : '';
+    const costTxt = maxed ? 'Максимум' : '<span>Купить</span><b><svg viewBox="0 0 96 96" aria-hidden="true"><use href="#ico-coin"/></svg>' + fmtInt(cost) + '</b>';
+    const label = maxed
+      ? def.name + ': максимальный уровень'
+      : 'Купить ' + def.name + ' за ' + cost + ' монет' + (can ? '' : ', не хватает ' + shortBy);
+    return '<div class="shop-item' + (maxed ? ' is-maxed' : '') + (can ? ' is-affordable' : '') + '" data-item="' + def.id + '">'
+      + '<span class="shop-ico"><svg viewBox="0 0 96 96" aria-hidden="true"><use href="#' + def.icon + '"/></svg></span>'
+      + '<div class="shop-info"><div class="shop-name-row"><b>' + def.name + '</b><span class="shop-lv">ур. ' + lv + '/' + def.max + '</span></div>'
+      + '<span class="shop-desc">' + def.desc + now + '</span>'
+      + '<span class="shop-pips" aria-hidden="true">' + pips + '</span></div>'
+      + '<button class="shop-buy" type="button" data-buy="' + def.id + '"' + (maxed || !can ? ' disabled' : '') + ' aria-label="' + label + '">' + costTxt + '</button>'
+      + '</div>';
+  }).join('');
+  if (els.tabShop) els.tabShop.classList.toggle('has-offer', anyOffer);
+}
+
+function refreshMenu() {
+  renderLevels(false);
+  renderShop();
+  refreshBestUI();
+}
+
+function selectLevel(num) {
+  const n = clamp(parseInt(num, 10) || 1, 1, LEVELS.length);
+  if (n > profile.unlocked) {
+    showMenuToast('Уровень ' + n + ' закрыт — сначала победи на уровне ' + profile.unlocked + '!');
+    Sound.deny();
+    const card = els.levelGrid.querySelector('.level-card[data-level="' + n + '"]');
+    if (card) {
+      card.classList.remove('is-shake');
+      void card.offsetWidth;
+      card.classList.add('is-shake');
+      setTimeout(() => card.classList.remove('is-shake'), 420);
+    }
+    return;
+  }
+  if (profile.selected !== n) {
+    profile.selected = n;
+    saveProfile();
+  }
+  Sound.click();
+  renderLevels(true);
+}
+
+function buyUpgrade(id) {
+  const def = shopDef(id);
+  if (!def) return;
+  const lv = shopLv(id);
+  if (lv >= def.max) return;
+  const cost = def.costs[lv];
+  if (profile.coins < cost) {
+    showMenuToast('Не хватает ' + fmtInt(cost - profile.coins) + ' монет — сыграй ещё!');
+    Sound.deny();
+    return;
+  }
+  profile.coins -= cost;
+  profile.shop[id] = lv + 1;
+  saveProfile();
+  Sound.buy();
+  renderShop();
+  renderLevels(false);
+  showMenuToast(def.name + ': уровень ' + (lv + 1) + '! Теперь ' + def.effect(lv + 1));
+  const item = els.shopList.querySelector('.shop-item[data-item="' + id + '"]');
+  const btn = item ? item.querySelector('.shop-buy') : null;
+  if (btn && !btn.disabled) {
+    try { btn.focus({ preventScroll: true }); } catch (e) { /* ок */ }
+  } else if (els.tabShop) {
+    try { els.tabShop.focus({ preventScroll: true }); } catch (e) { /* ок */ }
+  }
+}
+
+function applyRoundConfig(num) {
+  state.level = clamp(parseInt(num, 10) || 1, 1, LEVELS.length);
+  state.round = computeRound(state.level);
+  state.bossMax = state.round.bossHp;
+  state.bossHp = state.round.bossHp;
+  state.timeLeft = state.round.timeLimit;
+}
+
+function showMenu(tab) {
+  clearLater();
+  overlaySeq++;
+  bubbleSeq.girl++;
+  bubbleSeq.virus++;
+  bannerSeq++;
+  if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+  els.menuToast.classList.remove('is-show');
+
+  els.resultOverlay.hidden = true;
+  els.resultOverlay.classList.remove('is-open', 'is-lose');
+  els.resultCard.classList.remove('is-lose');
+  els.pauseOverlay.hidden = true;
+  els.pauseOverlay.classList.remove('is-open');
+  els.introOverlay.hidden = false;
+  els.introOverlay.classList.add('is-open');
+  els.introOverlay.style.display = '';
+
+  els.buffsLayer.innerHTML = '';
+  els.fxLayer.innerHTML = '';
+  els.phaseBanner.classList.remove('is-show', 'is-danger', 'is-good');
+  els.hintPill.classList.remove('is-show');
+  els.comboBadge.classList.remove('is-show', 'is-pop', 'is-hot', 'is-blaze');
+  els.girlBubble.classList.remove('is-show');
+  els.virusBubble.classList.remove('is-show');
+
+  state.particles.length = 0;
+  state.flashes.length = 0;
+  state.projectiles.length = 0;
+  state.buffs.length = 0;
+  state.celebration = null;
+  clockSpin = null;
+  setClockAngles(CLOCK_START);
+
+  state.mode = 'intro';
+  applyRoundConfig(profile.selected);
+  state.gameTime = 0;
+  state.hp = CONFIG.heroMax;
+  state.score = 0;
+  state.combo = 0;
+  state.maxCombo = 0;
+  state.lastHitAt = -99;
+  state.vitaminTime = 0;
+  state.phase = 1;
+  state.winding = false;
+  state.tickSecond = null;
+  state.loseReason = null;
+  state.winBonus = 0;
+  state.coinsEarned = 0;
+  state.unlockLevel = 0;
+
+  els.game.classList.remove('is-win', 'is-low-health');
+  els.game.dataset.state = 'intro';
+  els.girlActor.classList.remove('is-win', 'is-lose');
+  els.girlSvg.classList.remove('is-win', 'is-attack', 'is-hurt', 'is-sick');
+  els.girlBob.classList.remove('has-vitamin', 'has-tea');
+  els.virusActor.classList.remove('is-dead', 'phase-2', 'phase-3');
+  els.virusBtn.classList.remove('is-windup', 'is-hit');
+  els.virusBtn.disabled = false;
+  els.clockPill.classList.remove('is-urgent');
+  els.heroPanel.classList.remove('is-mid', 'is-low');
+
+  Sound.stopMusic();
+  Sound.setPaused(false);
+
+  updateScoreUI();
+  updateBossUI();
+  updateTimerUI();
+  updateHeroUI();
+  updateClockForBattle();
+
+  switchMenuTab(tab || 'levels', false);
+  refreshMenu();
+  els.live.textContent = 'Главное меню. Выбери уровень или загляни в магазин.';
+  const activeTab = menuTab === 'shop' ? els.tabShop : els.tabLevels;
+  try { activeTab.focus({ preventScroll: true }); } catch (e) { /* ок */ }
 }
 
 /* ============================================================
@@ -2014,12 +2520,10 @@ function resetRound() {
 
   // Состояние
   state.mode = 'playing';
+  applyRoundConfig(state.level);
   state.gameTime = 0;
-  state.timeLeft = CONFIG.timeLimit;
   state.hp = CONFIG.heroMax;
   state.hpAtWin = CONFIG.heroMax;
-  state.bossHp = CONFIG.bossHp;
-  state.bossMax = CONFIG.bossHp;
   state.score = 0;
   state.combo = 0;
   state.maxCombo = 0;
@@ -2043,8 +2547,16 @@ function resetRound() {
   state.prevBest = bestScore;
   state.winBonus = 0;
   state.winTime = 0;
+  state.coinsEarned = 0;
+  state.unlockLevel = 0;
   lastKeyAttackTime = -9999;
   lastPointerAttackTime = -9999;
+
+  // Шаблон чая показывает текущее лечение с учётом магазина
+  if (els.tplTea) {
+    const teaB = els.tplTea.content.querySelector('.buff-tag b');
+    if (teaB) teaB.textContent = '+' + state.round.teaHeal;
+  }
 
   // Классы
   els.game.classList.remove('is-win', 'is-low-health');
@@ -2074,7 +2586,14 @@ function resetRound() {
   try { els.virusBtn.focus({ preventScroll: true }); } catch (e) { /* ок */ }
 }
 
-function startRound() {
+function startRound(levelNum) {
+  const n = clamp(parseInt(levelNum, 10) || state.level || profile.selected || 1, 1, LEVELS.length);
+  if (n > profile.unlocked) return;
+  state.level = n;
+  if (profile.selected !== n) {
+    profile.selected = n;
+    saveProfile();
+  }
   resetRound();
   Sound.unlock();
   Sound.startMusic();
@@ -2155,11 +2674,42 @@ function onKeyDown(e) {
 }
 
 function bindEvents() {
-  els.startBtn.addEventListener('click', () => startRound());
-  els.againBtn.addEventListener('click', () => startRound());
+  els.startBtn.addEventListener('click', () => startRound(profile.selected));
+  els.againBtn.addEventListener('click', () => startRound(state.level));
+  els.nextLevelBtn.addEventListener('click', () => startRound(Math.min(LEVELS.length, state.level + 1)));
+  els.resultMenuBtn.addEventListener('click', () => showMenu('levels'));
+  els.resultShopBtn.addEventListener('click', () => showMenu('shop'));
   els.resumeBtn.addEventListener('click', (e) => { e.stopPropagation(); resumeGame(); });
-  els.restartFromPauseBtn.addEventListener('click', () => startRound());
+  els.restartFromPauseBtn.addEventListener('click', () => startRound(state.level));
+  els.pauseMenuBtn.addEventListener('click', () => showMenu('levels'));
   els.pauseBtn.addEventListener('click', (e) => { e.stopPropagation(); pauseGame(); });
+
+  els.tabLevels.addEventListener('click', () => { Sound.click(); switchMenuTab('levels'); });
+  els.tabShop.addEventListener('click', () => { Sound.click(); switchMenuTab('shop'); });
+  const onTabKey = (e) => {
+    let next = null;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') next = menuTab === 'levels' ? 'shop' : 'levels';
+    else if (e.key === 'Home') next = 'levels';
+    else if (e.key === 'End') next = 'shop';
+    if (!next) return;
+    e.preventDefault();
+    Sound.click();
+    switchMenuTab(next, true);
+  };
+  els.tabLevels.addEventListener('keydown', onTabKey);
+  els.tabShop.addEventListener('keydown', onTabKey);
+
+  els.levelGrid.addEventListener('click', (ev) => {
+    const t = ev.target;
+    const card = t && t.closest ? t.closest('.level-card') : null;
+    if (card) selectLevel(card.getAttribute('data-level'));
+  });
+  els.shopList.addEventListener('click', (ev) => {
+    const t = ev.target;
+    const btn = t && t.closest ? t.closest('.shop-buy') : null;
+    if (btn && !btn.disabled) buyUpgrade(btn.getAttribute('data-buy'));
+  });
+
   els.muteBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     Sound.ensure();
@@ -2204,14 +2754,21 @@ function frame(ts) {
 function init() {
   measureView();
   initSnow();
-  refreshBestUI();
   syncMuteUI();
 
   state.mode = 'intro';
-  state.bossMax = CONFIG.bossHp;
-  state.bossHp = CONFIG.bossHp;
+  state.level = clamp(profile.selected, 1, LEVELS.length);
+  applyRoundConfig(state.level);
+  state.gameTime = 0;
+  state.score = 0;
+  state.combo = 0;
+  state.maxCombo = 0;
+  state.vitaminTime = 0;
   state.phase = 1;
+  state.hp = CONFIG.heroMax;
   els.game.dataset.state = 'intro';
+  switchMenuTab('levels', false);
+  refreshMenu();
   updateScoreUI();
   updateBossUI();
   updateTimerUI();
