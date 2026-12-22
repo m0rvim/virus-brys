@@ -38,6 +38,17 @@ const CONFIG = {
 
 const PHASE_LABELS = ['Фаза 1 · Наглый вирус', 'Фаза 2 · Вирус злится', 'Фаза 3 · Последний рывок'];
 
+/* ---------- Боевая связка приёмов в стиле файтинга ---------- */
+const MOVE_CHAIN = [
+  { id: 'jab', name: 'ДЖЕБ', sub: 'JAB', ms: 240 },
+  { id: 'hook', name: 'ХУК', sub: 'HOOK', ms: 300 },
+  { id: 'kick', name: 'УДАР С НОГИ', sub: 'ROUNDHOUSE', ms: 390, heavy: true },
+  { id: 'jab', name: 'ДЖЕБ', sub: 'JAB', ms: 230 },
+  { id: 'upper', name: 'АППЕРКОТ', sub: 'UPPERCUT', ms: 350, heavy: true },
+  { id: 'spin', name: 'ВЕРТУШКА', sub: 'SPIN KICK', ms: 540, heavy: true }
+];
+const MOVE_CLASSES = ['is-move-jab', 'is-move-hook', 'is-move-kick', 'is-move-upper', 'is-move-spin', 'is-move-alt'];
+
 /* ---------- 6 уровней кампании ---------- */
 const LEVELS = [
   {
@@ -202,6 +213,13 @@ const els = {
   clockSec: $('clockSec'),
   comboBadge: $('comboBadge'),
   comboNum: $('comboNum'),
+  moveCallout: $('moveCallout'),
+  moveName: $('moveName'),
+  moveSub: $('moveSub'),
+  koBanner: $('koBanner'),
+  koKicker: $('koKicker'),
+  koTitle: $('koTitle'),
+  koSub: $('koSub'),
   buffsLayer: $('buffsLayer'),
   fxLayer: $('fxLayer'),
   introOverlay: $('introOverlay'),
@@ -376,6 +394,9 @@ const state = {
   winBonus: 0,
   coinsEarned: 0,
   unlockLevel: 0,
+  moveIndex: 0,
+  moveSeq: 0,
+  calloutUntil: 0,
   celebration: null
 };
 
@@ -390,7 +411,7 @@ function buildGarland() {
     [800, 20, 1020, 132, 1240, 16],
     [1210, 16, 1410, 122, 1630, 10]
   ];
-  const colors = ['#ffd35c', '#ff6b73', '#8fe8ff', '#a8f7b0', '#ffad5c', '#d3a3ff'];
+  const colors = ['#ffcf5c', '#ff4d5e', '#ff9a3c', '#ffe6a8', '#ff7a45', '#ffd35c'];
   let wires = '', hi = '', bulbs = '', n = 0;
   swags.forEach((s, si) => {
     wires += `<path class="garland-wire" d="M${s[0]} ${s[1]} Q${s[2]} ${s[3]} ${s[4]} ${s[5]}"/>`;
@@ -973,8 +994,8 @@ function handleResize() {
 
 /* ---------- Частицы ---------- */
 const FW_COLORS = ['#ffd36e', '#ff7086', '#8fe8ff', '#b8ff78', '#d7a8ff', '#fff4dd', '#ffad5c'];
-const HIT_COLORS = ['#ffffff', '#d7edff', '#ffe2a6', '#b7d8ff'];
-const CRIT_COLORS = ['#fff3b0', '#ffd35c', '#ff9a4d', '#ffffff'];
+const HIT_COLORS = ['#ffffff', '#fff1c9', '#ffd35c', '#ff7a45'];
+const CRIT_COLORS = ['#fff3b0', '#ffcf5c', '#ff3d4e', '#ffffff'];
 const VIT_COLORS = ['#ffe27a', '#ffd35c', '#fff8d8', '#ffb547', '#b8ff78'];
 const TEA_COLORS = ['#fff4d6', '#ffd27a', '#bdf2a0', '#fffbe8', '#9df2b1'];
 const HURT_COLORS = ['#ff8fa3', '#ffb3a6', '#ff6b7d', '#ffe0d6'];
@@ -1105,14 +1126,14 @@ function fxHit(x, y, crit, vit) {
     sizeMin: crit ? 7 : 4.5, sizeMax: crit ? 12 : 7.2,
     lifeMin: 0.28, lifeMax: 0.52, g: 180, drag: 1.6, vr: 6, jitter: 8
   });
-  spawnRing(x, y, vit ? '#ffd35c' : crit ? '#ffe9a6' : '#bfe3ff', {
+  spawnRing(x, y, vit ? '#ffd35c' : crit ? '#ffe9a6' : '#ffcf5c', {
     size: crit ? 16 : 10, grow: crit ? 72 : 44, life: crit ? 0.36 : 0.28, width: crit ? 4.5 : 3
   });
-  if (crit) spawnRing(x, y, '#ffffff', { size: 6, grow: 84, life: 0.32, width: 2 });
+  if (crit) spawnRing(x, y, '#ff4d5e', { size: 6, grow: 84, life: 0.32, width: 2 });
 }
 
 function fxAttackTrail(x0, y0, x1, y1, crit, vit) {
-  const colors = crit ? CRIT_COLORS : vit ? VIT_COLORS : ['#ffffff', '#ffe9bd', '#bfe3ff'];
+  const colors = crit ? CRIT_COLORS : vit ? VIT_COLORS : ['#ffcf5c', '#ff7a45', '#ffffff'];
   const dx = x1 - x0, dy = y1 - y0;
   const n = crit ? 5 : 3;
   for (let i = 0; i < n; i++) {
@@ -1178,13 +1199,13 @@ function fxDefeat(x, y) {
   spawnRing(x, y, '#b487ff', { size: 8, grow: 390, life: 0.74, width: 5 });
   emit(x, y, {
     count: REDUCED_MOTION ? 24 : 48,
-    colors: ['#ffe27a', '#ffffff', '#c9ff64', '#d4b0ff', '#ff9a6a', '#8fe8ff'],
+    colors: ['#ffe27a', '#ffffff', '#ff4d5e', '#ffcf5c', '#ff9a3c', '#ffd35c'],
     speedMin: 140, speedMax: 640, sizeMin: 2.4, sizeMax: 6.4,
     lifeMin: 0.5, lifeMax: 1.28, g: 430, drag: 1.5, jitter: 30
   });
   emit(x, y, {
     count: REDUCED_MOTION ? 8 : 16, kind: 'star',
-    colors: ['#ffe27a', '#ffffff', '#c9ff64', '#d4b0ff'],
+    colors: ['#ffe27a', '#ffffff', '#ffcf5c', '#ff7a45'],
     speedMin: 120, speedMax: 530, sizeMin: 8, sizeMax: 16,
     lifeMin: 0.55, lifeMax: 1.15, g: 260, drag: 1.3, vr: 7, jitter: 28
   });
@@ -1339,6 +1360,10 @@ function getGirlAnchor() {
     bodyY: r.top + r.height * 0.56,
     orbX: r.left + r.width * 0.885,
     orbY: r.top + r.height * 0.465,
+    footX: r.left + r.width * 0.60,
+    footY: r.top + r.height * 0.86,
+    kickX: r.left + r.width * 0.95,
+    kickY: r.top + r.height * 0.72,
     w: r.width,
     h: r.height
   };
@@ -1364,11 +1389,19 @@ function say(who, text, ms) {
   const node = who === 'girl' ? els.girlBubble : els.virusBubble;
   if (!node) return;
   const seq = ++bubbleSeq[who];
-  node.textContent = text;
-  node.classList.add('is-show');
-  later(() => {
-    if (seq === bubbleSeq[who]) node.classList.remove('is-show');
-  }, ms || 1600);
+  const show = () => {
+    if (seq !== bubbleSeq[who]) return;
+    node.textContent = text;
+    node.classList.add('is-show');
+    later(() => {
+      if (seq === bubbleSeq[who]) node.classList.remove('is-show');
+    }, ms || 1600);
+  };
+  // Реплика героини не перекрывает крик приёма: договаривает, когда удар завершён
+  const wait = who === 'girl' && state.mode === 'playing'
+    ? Math.max(0, (state.calloutUntil || 0) - performance.now() + 40) : 0;
+  if (wait > 60) later(show, wait);
+  else show();
 }
 function hideBubbles() {
   bubbleSeq.girl++;
@@ -1481,15 +1514,36 @@ let bannerSeq = 0;
 function showBanner(kicker, title, tone) {
   els.phaseKicker.textContent = kicker;
   els.phaseTitle.textContent = title;
-  els.phaseBanner.classList.remove('is-show', 'is-danger', 'is-good');
+  els.phaseBanner.classList.remove('is-show', 'is-danger', 'is-good', 'is-fight');
   if (tone === 'danger') els.phaseBanner.classList.add('is-danger');
   if (tone === 'good') els.phaseBanner.classList.add('is-good');
+  if (tone === 'fight') els.phaseBanner.classList.add('is-fight');
   void els.phaseBanner.offsetWidth;
   els.phaseBanner.classList.add('is-show');
   const seq = ++bannerSeq;
   later(() => {
     if (seq === bannerSeq) els.phaseBanner.classList.remove('is-show');
-  }, 1950);
+  }, tone === 'fight' ? 1550 : 1950);
+}
+
+/* ---------- Финишный баннер K.O. ---------- */
+function showKo(win, reason) {
+  if (!els.koBanner) return;
+  els.koKicker.textContent = win ? 'финиш' : (reason === 'time' ? 'время вышло' : 'поражение');
+  els.koTitle.textContent = win ? 'K.O.' : 'ПОРАЖЕНИЕ';
+  els.koSub.textContent = win
+    ? 'Вирус повержен — Новый год спасён!'
+    : (reason === 'time' ? 'Полночь наступила…' : 'Простуда одолела…');
+  els.koBanner.classList.remove('is-show', 'is-lose');
+  if (!win) els.koBanner.classList.add('is-lose');
+  void els.koBanner.offsetWidth;
+  els.koBanner.classList.add('is-show');
+  els.game.classList.remove('is-ko', 'is-ko-lose');
+  els.game.classList.add(win ? 'is-ko' : 'is-ko-lose');
+  later(() => {
+    els.koBanner.classList.remove('is-show', 'is-lose');
+    els.game.classList.remove('is-ko', 'is-ko-lose');
+  }, win ? 1450 : 880);
 }
 
 function setPhase(num, announce) {
@@ -1853,8 +1907,83 @@ function updateComboWindow() {
   }
 }
 
+function clearMoveState() {
+  state.moveSeq++;
+  state.calloutUntil = 0;
+  if (els.girlSvg) els.girlSvg.classList.remove(...MOVE_CLASSES);
+  if (els.girlActor) els.girlActor.classList.remove('is-striking', 'is-spinning');
+  if (els.virusActor) els.virusActor.classList.remove('is-smash');
+  if (els.moveCallout) els.moveCallout.classList.remove('is-show', 'is-heavy', 'is-spin');
+}
+
+function playMove(move, moveIndex) {
+  const svg = els.girlSvg;
+  if (!svg) return;
+  const seq = ++state.moveSeq;
+  svg.classList.remove(...MOVE_CLASSES);
+  void svg.offsetWidth;
+  svg.classList.add('is-move-' + move.id);
+  if (moveIndex % 2 === 1) svg.classList.add('is-move-alt');
+  els.girlActor.classList.add('is-striking');
+  els.girlActor.classList.toggle('is-spinning', move.id === 'spin');
+  // Реплика героини уступает место крику приёма
+  if (els.girlBubble) {
+    bubbleSeq.girl++;
+    els.girlBubble.classList.remove('is-show');
+  }
+
+  later(() => {
+    if (seq !== state.moveSeq) return;
+    svg.classList.remove(...MOVE_CLASSES);
+    els.girlActor.classList.remove('is-striking', 'is-spinning');
+  }, move.ms + 40);
+
+  // Клич приёма в духе файтинга
+  if (els.moveCallout) {
+    els.moveName.textContent = move.name;
+    els.moveSub.textContent = move.sub;
+    els.moveCallout.classList.remove('is-show', 'is-heavy', 'is-spin');
+    if (move.heavy) els.moveCallout.classList.add('is-heavy');
+    if (move.id === 'spin') els.moveCallout.classList.add('is-spin');
+    void els.moveCallout.offsetWidth;
+    els.moveCallout.classList.add('is-show');
+    state.calloutUntil = performance.now() + move.ms + 420;
+    later(() => {
+      if (seq !== state.moveSeq) return;
+      els.moveCallout.classList.remove('is-show', 'is-heavy', 'is-spin');
+      state.calloutUntil = 0;
+    }, move.ms + 420);
+  }
+
+  // Тяжёлые приёмы сильнее встряхивают вирус
+  if (move.heavy) retrigger(els.virusActor, 'is-smash', 380);
+
+  // Дуги и искры для ударов с ноги и вертушки
+  const g = getGirlAnchor();
+  if (move.id === 'kick' || move.id === 'spin') {
+    const spin = move.id === 'spin';
+    spawnRing(g.kickX, g.kickY, spin ? '#ffe39a' : '#ffcf5c', {
+      size: spin ? 22 : 13, grow: spin ? 200 : 124, life: spin ? 0.48 : 0.34, width: spin ? 7 : 4.5
+    });
+    if (spin) {
+      spawnRing(g.x, g.bodyY, '#ff4d5e', { size: 28, grow: 250, life: 0.46, width: 6 });
+      spawnRing(g.x, g.bodyY, '#ffe39a', { size: 12, grow: 180, life: 0.4, width: 3 });
+      emit(g.x, g.bodyY, {
+        count: REDUCED_MOTION ? 8 : 20,
+        colors: ['#ffcf5c', '#ff4d5e', '#fff3d0', '#ff9a3c'],
+        speedMin: 140, speedMax: 470, sizeMin: 2, sizeMax: 5.4,
+        lifeMin: 0.3, lifeMax: 0.64, g: 150, drag: 1.8, jitter: 16
+      });
+    }
+  } else if (move.id === 'upper') {
+    spawnRing(g.orbX, g.orbY - g.h * 0.14, '#ffcf5c', { size: 10, grow: 104, life: 0.34, width: 4.5 });
+  }
+}
+
 function attack() {
   if (state.mode !== 'playing') return;
+  const moveIndex = state.moveIndex++;
+  const move = MOVE_CHAIN[moveIndex % MOVE_CHAIN.length];
   state.hits++;
   if (state.gameTime - state.lastHitAt <= CONFIG.comboWindow) state.combo++;
   else state.combo = 1;
@@ -1882,8 +2011,9 @@ function attack() {
   const hy = v.hitY + rand(-17, 17);
   showDamage(dmg, crit, vitActive);
   fxHit(hx, hy, crit, vitActive);
-  fxAttackTrail(g.orbX, g.orbY, hx, hy, crit, vitActive);
-  retrigger(els.girlSvg, 'is-attack', 175);
+  const footMove = move.id === 'kick' || move.id === 'spin';
+  fxAttackTrail(footMove ? g.kickX : g.orbX, footMove ? g.kickY : g.orbY, hx, hy, crit, vitActive);
+  playMove(move, moveIndex);
   if (!state.winding) retrigger(els.virusBtn, 'is-hit', 150);
   Sound.hit(state.combo, crit, vitActive);
 
@@ -2024,17 +2154,19 @@ function winGame() {
   els.game.classList.add('is-win');
   els.game.classList.remove('is-low-health');
 
+  clearMoveState();
   els.virusBtn.classList.remove('is-windup', 'is-hit');
   els.virusBtn.disabled = true;
+  els.virusActor.classList.remove('is-smash');
   els.virusActor.classList.add('is-dead');
 
-  els.girlActor.classList.remove('is-lose');
+  els.girlActor.classList.remove('is-lose', 'is-striking', 'is-spinning');
   els.girlActor.classList.add('is-win');
-  els.girlSvg.classList.remove('is-hurt', 'is-attack');
+  els.girlSvg.classList.remove('is-hurt', 'is-attack', ...MOVE_CLASSES);
   els.girlSvg.classList.add('is-win');
   els.girlBob.classList.remove('has-tea');
 
-  els.phaseBanner.classList.remove('is-show');
+  els.phaseBanner.classList.remove('is-show', 'is-fight');
   els.hintPill.classList.remove('is-show');
   els.comboBadge.classList.remove('is-show', 'is-pop', 'is-hot', 'is-blaze');
   els.clockPill.classList.remove('is-urgent');
@@ -2058,10 +2190,11 @@ function winGame() {
   Sound.win();
   startClockSpinToMidnight();
   fxDefeat(v.x, v.y);
+  showKo(true);
   state.celebration = { time: 0, duration: 9.5, fireworkTimer: 0.16, confettiTimer: 0.25 };
 
   commitBest();
-  els.live.textContent = 'Победа! Вирус побеждён, девочка снова здорова. С Новым годом!';
+  els.live.textContent = 'Нокаут! Вирус побеждён, девочка снова здорова. С Новым годом!';
 
   const seq = ++overlaySeq;
   later(() => {
@@ -2082,17 +2215,20 @@ function loseGame(reason) {
   state.vitaminTime = 0;
   state.celebration = null;
   state.projectiles.length = 0;
+  state.moveIndex = 0;
+  clearMoveState();
 
   els.game.dataset.state = 'lose';
   els.game.classList.remove('is-win', 'is-low-health');
   els.virusBtn.classList.remove('is-windup', 'is-hit');
   els.virusBtn.disabled = true;
-  els.girlActor.classList.remove('is-win');
+  els.virusActor.classList.remove('is-smash');
+  els.girlActor.classList.remove('is-win', 'is-striking', 'is-spinning');
   els.girlActor.classList.add('is-lose');
-  els.girlSvg.classList.remove('is-win', 'is-attack', 'is-hurt', 'is-sick');
+  els.girlSvg.classList.remove('is-win', 'is-attack', 'is-hurt', 'is-sick', ...MOVE_CLASSES);
   hideBubbles();
 
-  els.phaseBanner.classList.remove('is-show');
+  els.phaseBanner.classList.remove('is-show', 'is-fight');
   els.hintPill.classList.remove('is-show');
   els.comboBadge.classList.remove('is-show', 'is-pop', 'is-hot', 'is-blaze');
   els.clockPill.classList.remove('is-urgent');
@@ -2112,6 +2248,7 @@ function loseGame(reason) {
   Sound.stopMusic();
   Sound.lose();
   addFlash('#5a7dff', 0.1, 0.45);
+  showKo(false, reason);
 
   if (reason === 'time') {
     els.live.textContent = 'Полночь наступила, а вирус не побеждён. Попробуй ещё раз!';
@@ -2135,7 +2272,7 @@ function showResult(win) {
   els.resultOverlay.classList.remove('is-open');
   els.resultOverlay.classList.toggle('is-lose', !win);
   els.resultCard.classList.toggle('is-lose', !win);
-  if (els.resultBadgeUse) els.resultBadgeUse.setAttribute('href', win ? '#ico-tap' : '#ico-heart');
+  if (els.resultBadgeUse) els.resultBadgeUse.setAttribute('href', win ? '#ico-dragon' : '#ico-heart');
 
   const lv = levelByNum(state.level);
   const limit = state.round.timeLimit;
@@ -2403,9 +2540,10 @@ function showMenu(tab) {
 
   els.buffsLayer.innerHTML = '';
   els.fxLayer.innerHTML = '';
-  els.phaseBanner.classList.remove('is-show', 'is-danger', 'is-good');
+  els.phaseBanner.classList.remove('is-show', 'is-danger', 'is-good', 'is-fight');
   els.hintPill.classList.remove('is-show');
   els.comboBadge.classList.remove('is-show', 'is-pop', 'is-hot', 'is-blaze');
+  els.koBanner.classList.remove('is-show', 'is-lose');
   els.girlBubble.classList.remove('is-show');
   els.virusBubble.classList.remove('is-show');
 
@@ -2433,13 +2571,15 @@ function showMenu(tab) {
   state.winBonus = 0;
   state.coinsEarned = 0;
   state.unlockLevel = 0;
+  state.moveIndex = 0;
+  clearMoveState();
 
-  els.game.classList.remove('is-win', 'is-low-health');
+  els.game.classList.remove('is-win', 'is-low-health', 'is-ko', 'is-ko-lose');
   els.game.dataset.state = 'intro';
-  els.girlActor.classList.remove('is-win', 'is-lose');
-  els.girlSvg.classList.remove('is-win', 'is-attack', 'is-hurt', 'is-sick');
+  els.girlActor.classList.remove('is-win', 'is-lose', 'is-striking', 'is-spinning');
+  els.girlSvg.classList.remove('is-win', 'is-attack', 'is-hurt', 'is-sick', ...MOVE_CLASSES);
   els.girlBob.classList.remove('has-vitamin', 'has-tea');
-  els.virusActor.classList.remove('is-dead', 'phase-2', 'phase-3');
+  els.virusActor.classList.remove('is-dead', 'is-smash', 'phase-2', 'phase-3');
   els.virusBtn.classList.remove('is-windup', 'is-hit');
   els.virusBtn.disabled = false;
   els.clockPill.classList.remove('is-urgent');
@@ -2504,11 +2644,13 @@ function resetRound() {
   els.introOverlay.style.display = '';
   els.buffsLayer.innerHTML = '';
   els.fxLayer.innerHTML = '';
-  els.phaseBanner.classList.remove('is-show', 'is-danger', 'is-good');
+  els.phaseBanner.classList.remove('is-show', 'is-danger', 'is-good', 'is-fight');
   els.hintPill.classList.remove('is-show');
   els.comboBadge.classList.remove('is-show', 'is-pop', 'is-hot', 'is-blaze');
+  els.koBanner.classList.remove('is-show', 'is-lose');
   els.girlBubble.classList.remove('is-show');
   els.virusBubble.classList.remove('is-show');
+  clearMoveState();
 
   state.particles.length = 0;
   state.flashes.length = 0;
@@ -2520,6 +2662,7 @@ function resetRound() {
 
   // Состояние
   state.mode = 'playing';
+  state.moveIndex = 0;
   applyRoundConfig(state.level);
   state.gameTime = 0;
   state.hp = CONFIG.heroMax;
@@ -2559,12 +2702,12 @@ function resetRound() {
   }
 
   // Классы
-  els.game.classList.remove('is-win', 'is-low-health');
+  els.game.classList.remove('is-win', 'is-low-health', 'is-ko', 'is-ko-lose');
   els.game.dataset.state = 'playing';
-  els.girlActor.classList.remove('is-win', 'is-lose');
-  els.girlSvg.classList.remove('is-win', 'is-attack', 'is-hurt', 'is-sick');
+  els.girlActor.classList.remove('is-win', 'is-lose', 'is-striking', 'is-spinning');
+  els.girlSvg.classList.remove('is-win', 'is-attack', 'is-hurt', 'is-sick', ...MOVE_CLASSES);
   els.girlBob.classList.remove('has-vitamin', 'has-tea');
-  els.virusActor.classList.remove('is-dead', 'phase-2', 'phase-3');
+  els.virusActor.classList.remove('is-dead', 'is-smash', 'phase-2', 'phase-3');
   els.virusBtn.classList.remove('is-windup', 'is-hit');
   els.virusBtn.disabled = false;
   els.clockPill.classList.remove('is-urgent');
@@ -2577,12 +2720,13 @@ function resetRound() {
   updateHeroUI();
   updateClockForBattle();
 
-  later(() => els.hintPill.classList.add('is-show'), 220);
-  later(() => els.hintPill.classList.remove('is-show'), 220 + CONFIG.tutorialMs);
-  later(() => say('virus', 'Кхе-кхе! Я — вирус «Простуда»! Испорчу тебе Новый год!', 2050), 420);
-  later(() => say('girl', 'А ну брысь, вирус! Мне ещё Новый год встречать!', 2250), 2520);
+  later(() => showBanner('турнир', 'БОЙ!', 'fight'), 180);
+  later(() => els.hintPill.classList.add('is-show'), 1450);
+  later(() => els.hintPill.classList.remove('is-show'), 1450 + CONFIG.tutorialMs);
+  later(() => say('virus', 'Кхе-кхе! Я — вирус «Простуда»! Испорчу тебе Новый год!', 2050), 1500);
+  later(() => say('girl', 'А ну брысь, вирус! Мне ещё Новый год встречать!', 2250), 3600);
 
-  els.live.textContent = 'Бой начался! Тапай по вирусу, лови витаминки и лимонный чай.';
+  els.live.textContent = 'Бой начался! Тапай по вирусу, бей серией приёмов, лови витаминки и лимонный чай.';
   try { els.virusBtn.focus({ preventScroll: true }); } catch (e) { /* ок */ }
 }
 
